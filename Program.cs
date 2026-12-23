@@ -1,11 +1,13 @@
 // ============================================================================
 // KHAI BÁO SỬ DỤNG CÔNG CỤ A.I
-// - Công cụ: Claude Code (Anthropic), dùng qua extension trong VS Code.
-// - Phạm vi hỗ trợ: Lab03 (EF Core, Migration, Repository, tìm kiếm/phân trang,
-//   nhiều ảnh, xóa mềm, CreatedAt/UpdatedAt, RowVersion) và Lab04 (Identity,
-//   scaffold trang đăng nhập/đăng ký, Area Admin, phân quyền theo Policy,
-//   quản lý người dùng), chỉnh giao diện bằng Bootstrap.
-// - Lịch sử làm việc với A.I: <dán link hoặc tên file lịch sử trò chuyện vào đây>
+// 1. Claude Code (Anthropic), dùng qua extension trong VS Code:
+//    hỗ trợ viết code Lab03 (EF Core, Migration, Repository, tìm kiếm/phân trang,
+//    nhiều ảnh, xóa mềm, CreatedAt/UpdatedAt, RowVersion) và Lab04 (Identity,
+//    scaffold trang đăng nhập/đăng ký, Area Admin, phân quyền theo Policy,
+//    quản lý người dùng), chỉnh giao diện bằng Bootstrap.
+//    (Phiên Claude Code chạy trong VS Code nên không có link chia sẻ.)
+// 2. ChatGPT: hỏi đáp để hiểu và giải thích từng phần code của bài:
+//    https://chatgpt.com/share/6b2b48ec-cf80-83ec-a8a9-411679310e1b
 // ============================================================================
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
