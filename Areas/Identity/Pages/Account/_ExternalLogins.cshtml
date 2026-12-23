@@ -1,0 +1,16 @@
+@model (IList<Microsoft.AspNetCore.Authentication.AuthenticationScheme> Schemes, string ReturnUrl)
+@* Nút đăng nhập bằng dịch vụ ngoài (Google...) – chỉ hiện khi đã cấu hình ClientId/ClientSecret *@
+@if ((Model.Schemes?.Count ?? 0) > 0)
+{
+    <section>
+        <h5>Hoặc dùng tài khoản khác</h5>
+        <hr />
+        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            @foreach (var provider in Model.Schemes!)
+            {
+                <button type="submit" class="btn btn-outline-danger w-100 mb-2" name="provider" value="@provider.Name"
+                        title="Đăng nhập bằng tài khoản @provider.DisplayName">Đăng nhập với @provider.DisplayName</button>
+            }
+        </form>
+    </section>
+}

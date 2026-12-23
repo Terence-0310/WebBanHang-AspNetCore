@@ -1,0 +1,24 @@
+@model Product
+@{
+    var images = new List<string> { Model.ImageUrl ?? "/images/no-image.png" };
+    images.AddRange(Model.Images.Select(i => i.Url));
+}
+<div id="productImages" class="carousel slide">
+    <div class="carousel-inner">
+        @for (int i = 0; i < images.Count; i++)
+        {
+            <div class="carousel-item @(i == 0 ? "active" : "")"><img src="@images[i]" alt="@Model.Name" class="detail-image d-block w-100" /></div>
+        }
+    </div>
+    @if (images.Count > 1)
+    {
+        <button class="carousel-control-prev" type="button" data-bs-target="#productImages" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Ảnh trước</span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#productImages" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Ảnh sau</span></button>
+    }
+</div>
+<div class="d-flex gap-2 flex-wrap mt-2">
+@for (int i = 0; i < images.Count; i++)
+{
+    <button type="button" class="thumb" data-bs-target="#productImages" data-bs-slide-to="@i"><img src="@images[i]" alt="Ảnh @(i + 1)" /></button>
+}
+</div>

@@ -1,0 +1,12 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Tổng quan"; }
+<h2 class="mb-4">Tổng quan</h2>
+<div class="row g-3">
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Sản phẩm</div><div class="value">@Model.ProductCount</div><a asp-controller="Product" asp-action="Index">Quản lý →</a></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Trong thùng rác</div><div class="value">@Model.DeletedProductCount</div>
+        @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_DeleteProducts)).Succeeded) { <a asp-controller="Product" asp-action="Trash">Xem →</a> }</div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Danh mục</div><div class="value">@Model.CategoryCount</div>
+        @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageCategories)).Succeeded) { <a asp-controller="Category" asp-action="Index">Quản lý →</a> }</div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Người dùng</div><div class="value">@Model.UserCount</div>
+        @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageUsers)).Succeeded) { <a asp-controller="User" asp-action="Index">Quản lý →</a> }</div></div>
+</div>

@@ -1,0 +1,19 @@
+@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Xác nhận đăng ký";
+}
+
+<h2>@ViewData["Title"]</h2>
+@if (Model.DisplayConfirmAccountLink)
+{
+    <div class="alert alert-warning">
+        Ứng dụng chưa cấu hình máy chủ gửi email (Smtp). Ở môi trường phát triển, bấm
+        <a id="confirm-link" href="@Model.EmailConfirmationUrl">vào đây để xác nhận tài khoản</a>.
+    </div>
+}
+else
+{
+    <p>Đã gửi email xác nhận đến <strong>@Model.Email</strong>. Vui lòng kiểm tra hộp thư (kể cả thư rác) để kích hoạt tài khoản.</p>
+}
+<a asp-page="./Login" class="btn btn-primary">Đến trang đăng nhập</a>

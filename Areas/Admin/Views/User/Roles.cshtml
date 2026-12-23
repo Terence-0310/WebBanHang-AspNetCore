@@ -1,0 +1,16 @@
+@model UserRolesViewModel
+@{ ViewData["Title"] = "Gán vai trò"; }
+<h2>Gán vai trò</h2>
+<p>Tài khoản: <strong>@Model.Email</strong> @if (!string.IsNullOrEmpty(Model.FullName)) { <text>(@Model.FullName)</text> }</p>
+<form asp-action="Roles" asp-route-id="@Model.Id" method="post" class="edit-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+    @foreach (var role in Model.AllRoles)
+    {
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="selectedRoles" value="@role" id="role-@role" checked="@Model.SelectedRoles.Contains(role)" />
+            <label class="form-check-label" for="role-@role">@role</label>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

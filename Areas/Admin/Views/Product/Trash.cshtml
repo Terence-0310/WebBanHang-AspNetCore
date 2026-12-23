@@ -1,0 +1,38 @@
+@model IEnumerable<Product>
+@{ ViewData["Title"] = "Thùng rác"; }
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2>Thùng rác</h2><a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+</div>
+@if (TempData["Message"] is string message) { <div class="alert alert-success">@message</div> }
+@if (!Model.Any())
+{
+    <p>Thùng rác trống.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light"><tr><th>Ảnh</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Xóa lúc</th><th>Thao tác</th></tr></thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><img src="@(item.ImageUrl ?? "/images/no-image.png")" alt="@item.Name" class="table-thumb" /></td>
+                    <td>@item.Name</td>
+                    <td>@item.Category?.Name</td>
+                    <td>@item.UpdatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-nowrap">
+                        <form asp-action="Restore" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Khôi phục</button>
+                        </form>
+                        <form asp-action="PermanentDelete" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Xóa vĩnh viễn sản phẩm và các file ảnh?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa vĩnh viễn</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

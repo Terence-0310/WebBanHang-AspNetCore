@@ -1,0 +1,15 @@
+@model Product
+@{ ViewData["Title"] = Model.Name; }
+<div class="row g-4">
+    <div class="col-md-6"><partial name="_ProductGallery" model="Model" /></div>
+    <div class="col-md-6">
+        <h2>@Model.Name</h2>
+        <p class="fs-4"><price value="@Model.Price"></price></p>
+        <p>Danh mục: <a asp-action="Index" asp-route-categoryId="@Model.CategoryId"><strong>@Model.Category?.Name</strong></a></p>
+        <p>@Model.Description</p>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary" disabled title="Chức năng giỏ hàng có ở Bài 5">Thêm vào giỏ</button>
+            <a asp-action="Index" class="btn btn-secondary">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+</div>

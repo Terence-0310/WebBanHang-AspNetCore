@@ -1,0 +1,56 @@
+@model ProductFormViewModel
+@{ ViewData["Title"] = "Cập nhật sản phẩm"; }
+<h2>Cập nhật sản phẩm</h2>
+<form asp-action="Update" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="edit-form">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RowVersion" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"><option value="0">-- Chọn danh mục --</option></select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ImageFile" class="form-label"></label>
+        @if (Model.ImageUrl is not null) { <img src="@Model.ImageUrl" alt="Ảnh hiện tại" width="120" class="d-block mb-2 rounded" /> }
+        <div class="form-text">Để trống nếu giữ ảnh cũ.</div>
+        <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+        <span asp-validation-for="ImageFile" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ImageFiles" class="form-label"></label>
+        @if (Model.ExistingImages.Any())
+        {
+            <div class="d-flex flex-wrap gap-3 mb-2">
+            @foreach (var image in Model.ExistingImages)
+            {
+                <label class="text-center small">
+                    <img src="@image.Url" alt="Ảnh phụ" width="75" height="75" class="rounded d-block mb-1 object-fit-cover" />
+                    <input type="checkbox" name="RemoveImageIds" value="@image.Id" class="form-check-input" /> Xóa
+                </label>
+            }
+            </div>
+        }
+        <div class="form-text">Ảnh mới sẽ được thêm vào thư viện ảnh; đánh dấu "Xóa" để bỏ ảnh cũ.</div>
+        <input asp-for="ImageFiles" type="file" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+        <span asp-validation-for="ImageFiles" class="text-danger"></span>
+        <div class="form-text">JPG, JPEG, PNG, WEBP; tối đa 2 MB mỗi ảnh.</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Cập nhật</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
