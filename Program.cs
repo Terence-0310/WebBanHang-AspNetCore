@@ -1,14 +1,5 @@
-// ============================================================================
-// KHAI BÁO SỬ DỤNG CÔNG CỤ A.I
-// 1. Claude Code (Anthropic), dùng qua extension trong VS Code:
-//    hỗ trợ viết code phần dữ liệu (EF Core, Migration, Repository, tìm kiếm/phân trang,
-//    nhiều ảnh, xóa mềm, CreatedAt/UpdatedAt, RowVersion) và phân quyền (Identity,
-//    scaffold trang đăng nhập/đăng ký, Area Admin, phân quyền theo Policy,
-//    quản lý người dùng), chỉnh giao diện bằng Bootstrap.
-//    (Phiên Claude Code chạy trong VS Code nên không có link chia sẻ.)
-// 2. ChatGPT: hỏi đáp để hiểu và giải thích từng phần code của bài:
+//  ChatGPT: hỏi đáp để hiểu và giải thích từng phần code của bài:
 //    https://chatgpt.com/share/6b2b48ec-cf80-83ec-a8a9-411679310e1b
-// ============================================================================
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
