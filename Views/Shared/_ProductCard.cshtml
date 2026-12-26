@@ -1,17 +1,23 @@
 @model Product
+@{
+    var cover = Model.ImageUrl ?? "/images/no-image.png";
+    var second = Model.Images.FirstOrDefault()?.Url;   // ảnh thứ hai hiện khi rê chuột
+}
 @* Thẻ sản phẩm dùng Bootstrap Card; h-100 giúp các thẻ cùng hàng cao bằng nhau *@
-<div class="card h-100 shadow-sm product-card">
-    <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id">
-        <img src="@(Model.ImageUrl ?? "/images/no-image.png")" class="card-img-top" alt="@Model.Name" />
+<div class="card h-100 product-card">
+    <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="media">
+        <img src="@cover" alt="@Model.Name" />
+        @if (second is not null)
+        {
+            <img src="@second" alt="" loading="lazy" class="media-second" />
+        }
     </a>
-    <div class="card-body d-flex flex-column">
-        <span class="badge bg-light text-secondary border align-self-start mb-2">@Model.Category?.Name</span>
-        <h6 class="card-title">@Model.Name</h6>
-        <p class="mb-2"><price value="@Model.Price"></price></p>
-        <div class="mt-auto d-flex gap-2">
+    <div class="card-body">
+        <h3 class="card-title"><a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></h3>
+        <p class="card-price"><price value="@Model.Price"></price></p>
+        <div class="card-actions">
             <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Chi tiết</a>
-            @* Giỏ hàng được xây dựng ở Bài 5 *@
-            <button type="button" class="btn btn-sm btn-primary" disabled title="Chức năng giỏ hàng có ở Bài 5">Thêm vào giỏ</button>
+            <button type="button" class="btn btn-sm btn-primary" disabled>Thêm vào giỏ</button>
         </div>
     </div>
 </div>

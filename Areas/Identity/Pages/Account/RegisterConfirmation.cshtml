@@ -3,17 +3,15 @@
 @{
     ViewData["Title"] = "Xác nhận đăng ký";
 }
-
-<h2>@ViewData["Title"]</h2>
+<h1 class="auth-title">Còn một bước nữa</h1>
 @if (Model.DisplayConfirmAccountLink)
 {
-    <div class="alert alert-warning">
-        Ứng dụng chưa cấu hình máy chủ gửi email (Smtp). Ở môi trường phát triển, bấm
-        <a id="confirm-link" href="@Model.EmailConfirmationUrl">vào đây để xác nhận tài khoản</a>.
-    </div>
+    <p>Tài khoản <strong>@Model.Email</strong> đã được tạo. Bấm nút dưới đây để kích hoạt.</p>
+    <a id="confirm-link" href="@Model.EmailConfirmationUrl" class="btn btn-lg btn-primary w-100">Kích hoạt tài khoản</a>
+    <p class="auth-note">Nút này chỉ hiện ở môi trường phát triển vì chưa cấu hình máy chủ gửi email (Smtp).</p>
 }
 else
 {
     <p>Đã gửi email xác nhận đến <strong>@Model.Email</strong>. Vui lòng kiểm tra hộp thư (kể cả thư rác) để kích hoạt tài khoản.</p>
+    <a asp-page="./Login" class="btn btn-lg btn-primary w-100">Đến trang đăng nhập</a>
 }
-<a asp-page="./Login" class="btn btn-primary">Đến trang đăng nhập</a>

@@ -1,15 +1,25 @@
 @model Product
 @{ ViewData["Title"] = Model.Name; }
-<div class="row g-4">
-    <div class="col-md-6"><partial name="_ProductGallery" model="Model" /></div>
-    <div class="col-md-6">
-        <h2>@Model.Name</h2>
-        <p class="fs-4"><price value="@Model.Price"></price></p>
-        <p>Danh mục: <a asp-action="Index" asp-route-categoryId="@Model.CategoryId"><strong>@Model.Category?.Name</strong></a></p>
-        <p>@Model.Description</p>
-        <div class="d-flex gap-2">
-            <button type="button" class="btn btn-primary" disabled title="Chức năng giỏ hàng có ở Bài 5">Thêm vào giỏ</button>
-            <a asp-action="Index" class="btn btn-secondary">Tiếp tục mua sắm</a>
+<nav aria-label="Đường dẫn">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category?.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-7"><partial name="_ProductGallery" model="Model" /></div>
+    <div class="col-lg-5 product-info">
+        <h1>@Model.Name</h1>
+        <p class="product-price"><price value="@Model.Price"></price></p>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <h2>Mô tả</h2>
+            <p class="product-description">@Model.Description</p>
+        }
+        <div class="product-actions">
+            <button type="button" class="btn btn-primary btn-lg" disabled>Thêm vào giỏ</button>
+            <a asp-action="Index" class="btn btn-outline-primary btn-lg">Tiếp tục mua sắm</a>
         </div>
     </div>
 </div>

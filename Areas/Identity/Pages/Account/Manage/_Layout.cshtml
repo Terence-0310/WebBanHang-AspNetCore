@@ -1,0 +1,12 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+@* Khung trang tài khoản: menu bên trái, nội dung bên phải *@
+<h1 class="auth-title">Tài khoản</h1>
+<div class="account-layout">
+    <partial name="_ManageNav" />
+    <div class="account-content">@RenderBody()</div>
+</div>
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

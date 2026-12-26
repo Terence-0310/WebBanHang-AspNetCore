@@ -4,3 +4,4 @@ obj/
 *.user
 wwwroot/images/*
 !wwwroot/images/no-image.png
+!wwwroot/images/seed/

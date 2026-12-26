@@ -3,22 +3,41 @@
     var images = new List<string> { Model.ImageUrl ?? "/images/no-image.png" };
     images.AddRange(Model.Images.Select(i => i.Url));
 }
-<div id="productImages" class="carousel slide">
-    <div class="carousel-inner">
-        @for (int i = 0; i < images.Count; i++)
+@* Bộ ảnh sản phẩm: vuốt/bấm mũi tên để chuyển, bấm ảnh để phóng to *@
+<div class="gallery">
+    <div id="productImages" class="carousel slide">
+        <div class="carousel-inner">
+            @for (int i = 0; i < images.Count; i++)
+            {
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <button type="button" class="zoom" data-bs-toggle="modal" data-bs-target="#imageZoom" aria-label="Phóng to ảnh @(i + 1)">
+                        <img src="@images[i]" alt="@Model.Name – ảnh @(i + 1)" class="detail-image" />
+                    </button>
+                </div>
+            }
+        </div>
+        @if (images.Count > 1)
         {
-            <div class="carousel-item @(i == 0 ? "active" : "")"><img src="@images[i]" alt="@Model.Name" class="detail-image d-block w-100" /></div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#productImages" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Ảnh trước</span></button>
+            <button class="carousel-control-next" type="button" data-bs-target="#productImages" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Ảnh sau</span></button>
         }
     </div>
     @if (images.Count > 1)
     {
-        <button class="carousel-control-prev" type="button" data-bs-target="#productImages" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Ảnh trước</span></button>
-        <button class="carousel-control-next" type="button" data-bs-target="#productImages" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Ảnh sau</span></button>
+        <div class="gallery-thumbs">
+            @for (int i = 0; i < images.Count; i++)
+            {
+                <button type="button" class="thumb @(i == 0 ? "active" : "")" data-bs-target="#productImages" data-bs-slide-to="@i"><img src="@images[i]" alt="Xem ảnh @(i + 1)" /></button>
+            }
+        </div>
     }
 </div>
-<div class="d-flex gap-2 flex-wrap mt-2">
-@for (int i = 0; i < images.Count; i++)
-{
-    <button type="button" class="thumb" data-bs-target="#productImages" data-bs-slide-to="@i"><img src="@images[i]" alt="Ảnh @(i + 1)" /></button>
-}
+<div class="modal fade" id="imageZoom" tabindex="-1" aria-label="Ảnh phóng to" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            <img src="@images[0]" alt="@Model.Name" />
+        </div>
+    </div>
 </div>
+<script src="~/js/gallery.js" asp-append-version="true" defer></script>

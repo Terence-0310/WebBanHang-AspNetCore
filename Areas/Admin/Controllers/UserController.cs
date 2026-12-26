@@ -39,6 +39,44 @@ public class UserController(UserManager<ApplicationUser> userManager, RoleManage
         ViewBag.Keyword = keyword;
         return View(model);
     }
+    // GET: /Admin/User/Add
+    public async Task<IActionResult> Add() => View(new UserCreateViewModel
+    {
+        AllRoles = await AllRolesAsync(),
+        SelectedRoles = [SD.Role_Customer]
+    });
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Add(UserCreateViewModel model)
+    {
+        model.AllRoles = await AllRolesAsync();
+        model.SelectedRoles = model.SelectedRoles.Where(model.AllRoles.Contains).Distinct().ToList();
+        if (model.SelectedRoles.Count == 0)
+            ModelState.AddModelError(nameof(model.SelectedRoles), "Vui lòng chọn ít nhất một vai trò");
+        if (!string.IsNullOrWhiteSpace(model.Email) && await userManager.FindByEmailAsync(model.Email.Trim()) is not null)
+            ModelState.AddModelError(nameof(model.Email), "Email đã được sử dụng");
+        if (!ModelState.IsValid) return View(model);
+        var email = model.Email.Trim();
+        var user = new ApplicationUser
+        {
+            UserName = email, Email = email,
+            EmailConfirmed = true,   // Admin tạo trực tiếp nên không cần xác nhận email
+            FullName = model.FullName.Trim(), Address = model.Address?.Trim()
+        };
+        var result = await userManager.CreateAsync(user, model.Password);   // mật khẩu được băm trước khi lưu
+        if (result.Succeeded)
+        {
+            result = await userManager.AddToRolesAsync(user, model.SelectedRoles);
+            if (result.Succeeded)
+            {
+                TempData["Message"] = $"Đã thêm người dùng {user.Email}";
+                return RedirectToAction(nameof(Index));
+            }
+            await userManager.DeleteAsync(user);   // không để lại tài khoản chưa có vai trò
+        }
+        foreach (var error in result.Errors)
+            ModelState.AddModelError(error.Code.StartsWith("Password") ? nameof(model.Password) : string.Empty, error.Description);
+        return View(model);
+    }
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Lock(string id)
     {

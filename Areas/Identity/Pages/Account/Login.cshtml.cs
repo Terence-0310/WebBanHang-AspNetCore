@@ -39,6 +39,13 @@ namespace WebBanHang.Areas.Identity.Pages.Account
         [TempData]
         public string ErrorMessage { get; set; }
 
+        // Trang xác nhận email gửi sang: thông báo và email điền sẵn
+        [TempData]
+        public string StatusMessage { get; set; }
+
+        [TempData]
+        public string ConfirmedEmail { get; set; }
+
         public class InputModel
         {
             [Required(ErrorMessage = "Vui lòng nhập email")]
@@ -70,11 +77,13 @@ namespace WebBanHang.Areas.Identity.Pages.Account
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
             ReturnUrl = returnUrl;
+            Input = new InputModel { Email = ConfirmedEmail };
         }
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
+            ReturnUrl = returnUrl;
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 

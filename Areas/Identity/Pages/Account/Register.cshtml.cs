@@ -75,11 +75,6 @@ namespace WebBanHang.Areas.Identity.Pages.Account
             [DataType(DataType.Password)]
             [Display(Name = "Mật khẩu")]
             public string Password { get; set; }
-
-            [DataType(DataType.Password)]
-            [Display(Name = "Xác nhận mật khẩu")]
-            [Compare("Password", ErrorMessage = "Mật khẩu xác nhận không khớp.")]
-            public string ConfirmPassword { get; set; }
         }
 
         public async Task OnGetAsync(string returnUrl = null)
@@ -91,6 +86,7 @@ namespace WebBanHang.Areas.Identity.Pages.Account
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
+            ReturnUrl = returnUrl;
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
             {
@@ -116,7 +112,7 @@ namespace WebBanHang.Areas.Identity.Pages.Account
                         values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
                         protocol: Request.Scheme);
 
-                    await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản WebBanHang",
+                    await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản Nova Store",
                         $"Chào {HtmlEncoder.Default.Encode(user.FullName)},<br/>Vui lòng xác nhận tài khoản bằng cách <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>bấm vào đây</a>.");
 
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)

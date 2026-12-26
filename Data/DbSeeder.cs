@@ -37,14 +37,30 @@ public static class DbSeeder
                 await userManager.AddToRoleAsync(admin, SD.Role_Admin);
         }
     }
-    // Vài sản phẩm mẫu (giống dữ liệu giả lập ở Bài 2) để trang chủ không trống
+    // Vài sản phẩm mẫu để trang chủ không trống
     private static async Task SeedSampleProductsAsync(ApplicationDbContext context)
     {
         if (await context.Products.IgnoreQueryFilters().AnyAsync()) return;
+        // Ảnh mẫu có sẵn trong wwwroot/images/seed: ảnh đầu là ảnh đại diện, còn lại lưu vào ProductImages
+        static Product Sample(int categoryId, string name, decimal price, string description, params string[] images) => new()
+        {
+            CategoryId = categoryId, Name = name, Price = price, Description = description,
+            ImageUrl = $"/images/seed/{images[0]}",
+            Images = images.Skip(1).Select(i => new ProductImage { Url = $"/images/seed/{i}" }).ToList()
+        };
         context.Products.AddRange(
-            new Product { Name = "Laptop Dell Inspiron", Price = 15_990_000, Description = "Laptop văn phòng 14 inch", CategoryId = 1 },
-            new Product { Name = "iPhone 16", Price = 22_490_000, Description = "Điện thoại 6.1 inch", CategoryId = 2 },
-            new Product { Name = "Tai nghe Bluetooth", Price = 990_000, Description = "Tai nghe không dây", CategoryId = 3 });
+            Sample(1, "Laptop Dell Inspiron", 15_990_000, "Laptop văn phòng 14 inch", "dell-inspiron.jpg", "dell-inspiron-ban-phim.jpg", "dell-inspiron-touchpad.jpg"),
+            Sample(2, "iPhone 16", 22_490_000, "Điện thoại 6.1 inch", "iphone-16.png", "iphone-16-hop.jpg", "iphone-16-camera.jpg"),
+            Sample(3, "Tai nghe Bluetooth", 990_000, "Tai nghe không dây", "tai-nghe-1.jpg", "tai-nghe-2.jpg", "tai-nghe-3.jpg"),
+            Sample(1, "MacBook Air M2", 24_990_000, "Laptop mỏng nhẹ 13.6 inch, chip Apple M2", "macbook-air-m2.jpg", "macbook-air-m2-nap.jpg"),
+            Sample(1, "Lenovo ThinkPad X1 Carbon", 32_990_000, "Laptop doanh nhân 14 inch, vỏ sợi carbon", "thinkpad-x1.jpg", "thinkpad-x1-ban-phim.jpg"),
+            Sample(1, "ASUS ROG Zephyrus G14", 42_990_000, "Laptop gaming 14 inch", "rog-zephyrus-g14.jpg", "rog-zephyrus-g14-ban-phim.jpg", "rog-zephyrus-g14-tem.jpg"),
+            Sample(2, "Samsung Galaxy S23 Ultra", 23_990_000, "Điện thoại 6.8 inch, 4 camera sau, kèm bút S Pen", "galaxy-s23-ultra.jpg", "galaxy-s23-ultra-lung.jpg", "galaxy-s23-ultra-man-hinh.jpg"),
+            Sample(2, "Xiaomi 14", 17_990_000, "Điện thoại 6.36 inch, camera Leica", "xiaomi-14.jpg", "xiaomi-14-man-hinh.jpg"),
+            Sample(2, "Xiaomi Redmi Note 10 Pro", 5_490_000, "Điện thoại 6.67 inch, camera 108 MP", "redmi-note-10-pro-lung.jpg", "redmi-note-10-pro-man-hinh.jpg", "redmi-note-10-pro-camera.jpg", "redmi-note-10-pro.jpg"),
+            Sample(3, "Chuột Logitech MX Master 3S", 2_290_000, "Chuột không dây cho dân văn phòng", "mx-master-3s.jpg", "mx-master-3s-tren.jpg", "mx-master-3s-canh.jpg"),
+            Sample(3, "Tai nghe AirPods Pro 2", 5_690_000, "Tai nghe không dây chống ồn chủ động", "airpods-pro-2.jpg", "airpods-pro-2-tai-nghe.jpg", "airpods-pro-2-hop.jpg"),
+            Sample(3, "Bàn phím cơ Mars Gaming MK6", 890_000, "Bàn phím cơ có đèn nền RGB", "ban-phim-mk6.jpg", "ban-phim-mk6-goc.jpg"));
         await context.SaveChangesAsync();
     }
 }

@@ -11,7 +11,7 @@ public class SmtpOptions
     public string UserName { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;   // Gmail: App Password 16 ký tự
     public string FromEmail { get; set; } = string.Empty;
-    public string FromName { get; set; } = "WebBanHang";
+    public string FromName { get; set; } = "Nova Store";
 }
 // Gửi email thật qua SMTP bằng MailKit (ví dụ smtp.gmail.com:587)
 public class SmtpEmailSender(SmtpOptions options, ILogger<SmtpEmailSender> logger) : IEmailSender

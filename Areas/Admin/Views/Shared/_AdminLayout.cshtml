@@ -10,36 +10,36 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Quản trị WebBanHang</title>
+    <title>@ViewData["Title"] - Quản trị Nova Store</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
 <body class="admin-body">
-    <header class="admin-topbar">
-        <button class="btn btn-sm btn-outline-light d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#adminMenu" aria-label="Mở menu">☰</button>
-        <a class="admin-brand" asp-area="Admin" asp-controller="Home" asp-action="Index">WebBanHang · Quản trị</a>
-        <div class="ms-auto d-flex align-items-center gap-3">
-            <a class="text-white-50 small" asp-area="" asp-controller="Home" asp-action="Index">← Xem website</a>
+    <header class="site-header">
+        <div class="header-row admin-header">
+            <button class="btn header-btn d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#adminMenu" aria-controls="adminMenu" aria-expanded="false">Menu</button>
+            <a class="site-logo" asp-area="Admin" asp-controller="Home" asp-action="Index">Nova <span>Store</span></a>
             <partial name="_LoginPartial" />
         </div>
     </header>
     <div class="admin-wrapper">
         <nav id="adminMenu" class="admin-sidebar collapse d-md-block">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link @Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index">📊 Tổng quan</a></li>
-                <li class="nav-item"><a class="nav-link @Active("Product")" asp-area="Admin" asp-controller="Product" asp-action="Index">📦 Sản phẩm</a></li>
+                <li class="nav-item"><a class="nav-link @Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
+                <li class="nav-item"><a class="nav-link @Active("Product")" asp-area="Admin" asp-controller="Product" asp-action="Index">Sản phẩm</a></li>
                 @if (canManageCategories)
                 {
-                    <li class="nav-item"><a class="nav-link @Active("Category")" asp-area="Admin" asp-controller="Category" asp-action="Index">🗂️ Danh mục</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Category")" asp-area="Admin" asp-controller="Category" asp-action="Index">Danh mục</a></li>
                 }
                 @if (canManageOrders)
                 {
-                    <li class="nav-item"><span class="nav-link disabled" title="Xây dựng ở Bài 5">🧾 Đơn hàng <small>(Bài 5)</small></span></li>
+                    <li class="nav-item"><span class="nav-link disabled">Đơn hàng</span></li>
                 }
                 @if (canManageUsers)
                 {
-                    <li class="nav-item"><a class="nav-link @Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index">👤 Người dùng</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index">Người dùng</a></li>
                 }
             </ul>
         </nav>

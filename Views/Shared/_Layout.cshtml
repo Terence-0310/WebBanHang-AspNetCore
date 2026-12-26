@@ -1,62 +1,52 @@
-@using Microsoft.AspNetCore.Authorization
-@inject IAuthorizationService AuthorizationService
 @{
     var area = ViewContext.RouteData.Values["area"]?.ToString();
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
-    var isHome = area is null && controller == "Home" && action is "Index" or "Details";
-    var isContact = area is null && controller == "Home" && action == "Contact";
-    var canAdmin = (await AuthorizationService.AuthorizeAsync(User, SD.Policy_AdminArea)).Succeeded;
+    // Trang đăng nhập, đăng ký, quên mật khẩu...: khung nhỏ nằm giữa trang
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var isAccount = area == "Identity" && !page.StartsWith("/Account/Manage");
+    var isListing = area is null && controller == "Home" && action == "Index";
 }
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - WebBanHang</title>
+    <title>@ViewData["Title"] - Nova Store</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site-theme.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
-    @* Thanh điều hướng Bootstrap: tự thu gọn thành nút ☰ trên điện thoại *@
-    <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
-        <div class="container">
-            <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">🛒 WebBanHang</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"
-                    aria-controls="mainMenu" aria-expanded="false" aria-label="Mở menu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainMenu">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link @(isHome ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(isContact ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Contact">Liên hệ</a>
-                    </li>
-                    @if (canAdmin)
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link text-warning fw-semibold" asp-area="Admin" asp-controller="Product" asp-action="Index">Quản trị</a>
-                        </li>
-                    }
-                </ul>
-                <partial name="_LoginPartial" />
-            </div>
+    @* Đầu trang một hàng: logo, danh mục, tìm kiếm, tài khoản *@
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="site-logo" asp-area="" asp-controller="Home" asp-action="Index">Nova <span>Store</span></a>
+            <partial name="_CategoryNav" />
+            @* Giữ lại danh mục đang chọn khi tìm kiếm ở trang chủ *@
+            <form asp-area="" asp-controller="Home" asp-action="Index" method="get" class="site-search" role="search">
+                @if (isListing && !string.IsNullOrEmpty(Context.Request.Query["categoryId"]))
+                {
+                    <input type="hidden" name="categoryId" value="@Context.Request.Query["categoryId"]" />
+                }
+                <input type="search" name="keyword" value="@(isListing ? Context.Request.Query["keyword"].ToString() : "")"
+                       class="form-control" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" />
+                <button type="submit" class="btn btn-primary">Tìm</button>
+            </form>
+            <partial name="_LoginPartial" />
         </div>
-    </nav>
+    </header>
 
-    @* Nội dung chính bên trái, danh mục bên phải *@
-    <div class="container my-4 flex-grow-1">
-        <div class="row g-4">
-            <main class="col-lg-9">
-                <div class="content-box">@RenderBody()</div>
-            </main>
-            <div class="col-lg-3">
-                <partial name="_Sidebar" />
-            </div>
-        </div>
-    </div>
+    <main class="container site-main flex-grow-1">
+        @if (isListing)
+        {
+            @RenderBody()
+        }
+        else
+        {
+            <div class="content-box @(isAccount ? "auth-box" : "")">@RenderBody()</div>
+        }
+    </main>
 
     <partial name="_Footer" />
 

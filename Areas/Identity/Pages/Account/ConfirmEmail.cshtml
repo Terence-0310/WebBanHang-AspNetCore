@@ -1,0 +1,8 @@
+@page
+@model ConfirmEmailModel
+@{
+    ViewData["Title"] = "Xác nhận email";
+}
+<h1 class="auth-title">Không xác nhận được email</h1>
+<p>Liên kết không hợp lệ hoặc đã hết hạn. Hãy yêu cầu gửi lại email xác nhận.</p>
+<a asp-page="./ResendEmailConfirmation" class="btn btn-lg btn-primary w-100">Gửi lại email xác nhận</a>

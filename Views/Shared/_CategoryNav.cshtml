@@ -1,0 +1,19 @@
+@inject WebBanHang.Repositories.ICategoryRepository CategoryRepository
+@{
+    // Khi đang lọc ở trang chủ, nút menu hiện tên danh mục đang chọn
+    var onHome = ViewContext.RouteData.Values["area"] is null && ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+                 && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+    var selected = onHome ? Context.Request.Query["categoryId"].ToString() : "";
+    var categories = await CategoryRepository.GetAllAsync();
+    var current = categories.FirstOrDefault(c => c.Id.ToString() == selected);
+}
+<div class="dropdown category-menu">
+    <button type="button" class="btn header-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">@(current?.Name ?? "Danh mục")</button>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item @(onHome && current is null ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Tất cả sản phẩm</a></li>
+        @foreach (var category in categories)
+        {
+            <li><a class="dropdown-item @(category == current ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a></li>
+        }
+    </ul>
+</div>

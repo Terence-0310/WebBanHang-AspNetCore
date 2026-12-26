@@ -1,44 +1,43 @@
 @page
 @model LoginModel
-
 @{
     ViewData["Title"] = "Đăng nhập";
 }
-
-<h2>@ViewData["Title"]</h2>
-<div class="row g-4">
-    <div class="col-lg-6">
-        <section>
-            <form id="account" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <label asp-for="Input.Email" class="form-label"></label>
-                    <span asp-validation-for="Input.Email" class="text-danger"></span>
-                </div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Mật khẩu" />
-                    <label asp-for="Input.Password" class="form-label"></label>
-                    <span asp-validation-for="Input.Password" class="text-danger"></span>
-                </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" asp-for="Input.RememberMe" />
-                    <label asp-for="Input.RememberMe" class="form-check-label"></label>
-                </div>
-                <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Đăng nhập</button>
-                <div class="mt-3">
-                    <p class="mb-1"><a id="forgot-password" asp-page="./ForgotPassword">Quên mật khẩu?</a></p>
-                    <p class="mb-1"><a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Đăng ký tài khoản mới</a></p>
-                    <p class="mb-1"><a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Gửi lại email xác nhận</a></p>
-                </div>
-            </form>
-        </section>
-    </div>
-    <div class="col-lg-5 offset-lg-1">
-        <partial name="_ExternalLogins" model="(Model.ExternalLogins, Model.ReturnUrl)" />
-    </div>
+<div class="auth-tabs">
+    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="active">Đăng nhập</a>
+    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="">Đăng ký</a>
 </div>
+<h1 class="auth-title">Chào mừng trở lại</h1>
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success" role="status">@Model.StatusMessage</div>
+}
+<form id="account" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" autofocus />
+        <label asp-for="Input.Email"></label>
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <div class="form-floating password-field mb-3">
+        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="Mật khẩu" />
+        <label asp-for="Input.Password"></label>
+        <button type="button" class="password-toggle" data-toggle-password aria-pressed="false">Hiện</button>
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+    <div class="auth-options">
+        <div class="form-check">
+            <input class="form-check-input" asp-for="Input.RememberMe" />
+            <label asp-for="Input.RememberMe" class="form-check-label"></label>
+        </div>
+        <a id="forgot-password" asp-page="./ForgotPassword">Quên mật khẩu?</a>
+    </div>
+    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Đăng nhập</button>
+</form>
+<p class="auth-note">Chưa nhận được email xác nhận? <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Gửi lại</a></p>
+<partial name="_ExternalLogins" model="(Model.ExternalLogins, Model.ReturnUrl)" />
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/account.js" asp-append-version="true"></script>
 }

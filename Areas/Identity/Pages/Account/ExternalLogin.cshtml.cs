@@ -168,7 +168,7 @@ namespace WebBanHang.Areas.Identity.Pages.Account
                             values: new { area = "Identity", userId = userId, code = code },
                             protocol: Request.Scheme);
 
-                        await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản WebBanHang",
+                        await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản Nova Store",
                             $"Vui lòng xác nhận tài khoản bằng cách <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>bấm vào đây</a>.");
 
                         // If account confirmation is required, we need to show the link if we don't have a real email sender

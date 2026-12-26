@@ -1,8 +1,8 @@
 // ============================================================================
 // KHAI BÁO SỬ DỤNG CÔNG CỤ A.I
 // 1. Claude Code (Anthropic), dùng qua extension trong VS Code:
-//    hỗ trợ viết code Lab03 (EF Core, Migration, Repository, tìm kiếm/phân trang,
-//    nhiều ảnh, xóa mềm, CreatedAt/UpdatedAt, RowVersion) và Lab04 (Identity,
+//    hỗ trợ viết code phần dữ liệu (EF Core, Migration, Repository, tìm kiếm/phân trang,
+//    nhiều ảnh, xóa mềm, CreatedAt/UpdatedAt, RowVersion) và phân quyền (Identity,
 //    scaffold trang đăng nhập/đăng ký, Area Admin, phân quyền theo Policy,
 //    quản lý người dùng), chỉnh giao diện bằng Bootstrap.
 //    (Phiên Claude Code chạy trong VS Code nên không có link chia sẻ.)
@@ -28,7 +28,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // ASP.NET Core Identity: quản lý người dùng và vai trò, lưu trữ bằng EF Core
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
-        // Bài 4 – Yêu cầu 7: bắt buộc xác nhận email trước khi đăng nhập
+        // Bắt buộc xác nhận email trước khi đăng nhập
         options.SignIn.RequireConfirmedAccount = true;
         options.User.RequireUniqueEmail = true;
         options.Password.RequiredLength = 6;
@@ -121,7 +121,7 @@ app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-app.MapRazorPages()
-    .WithStaticAssets();
+// Không gắn WithStaticAssets: bản nén CSS/JS tạo lúc khởi động sẽ bị rỗng nếu sửa file khi web đang chạy
+app.MapRazorPages();
 
 app.Run();

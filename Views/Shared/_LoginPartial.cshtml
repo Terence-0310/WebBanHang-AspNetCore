@@ -1,25 +1,42 @@
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
-<ul class="navbar-nav">
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    // Đăng nhập xong quay lại đúng trang đang xem (trừ khi đang ở trang tài khoản)
+    var returnUrl = area == "Identity"
+        ? Context.Request.Query["returnUrl"].ToString() : $"{Context.Request.Path}{Context.Request.QueryString}";
+    if (!Url.IsLocalUrl(returnUrl)) { returnUrl = null; }
+}
+@* Khu vực tài khoản, dùng chung cho trang khách hàng và trang quản trị *@
+<div class="account-menu">
     @if (SignInManager.IsSignedIn(User))
     {
-        <li class="nav-item">
-            <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Quản lý tài khoản">Xin chào @User.Identity?.Name</a>
-        </li>
-        <li class="nav-item">
-            <form asp-area="Identity" asp-page="/Account/Logout" method="post"
-                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                <button type="submit" class="nav-link btn btn-link">Đăng xuất</button>
-            </form>
-        </li>
+        <div class="dropdown">
+            <button type="button" class="btn header-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><span class="account-name">Xin chào, @User.Identity?.Name?.Split('@')[0]</span></button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-item-text account-email">@User.Identity?.Name</span></li>
+                @if (area == "Admin")
+                {
+                    <li><a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Index">Xem cửa hàng</a></li>
+                }
+                else if (User.IsInRole(SD.Role_Admin))
+                {
+                    <li><a class="dropdown-item nav-admin" asp-area="Admin" asp-controller="Product" asp-action="Index">Quản trị</a></li>
+                }
+                <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">Tài khoản</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                    <form asp-area="Identity" asp-page="/Account/Logout" method="post"
+                          asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                        <button type="submit" class="dropdown-item">Đăng xuất</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
     }
     else
     {
-        <li class="nav-item">
-            <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
-        </li>
+        <a class="btn header-btn" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@returnUrl">Đăng nhập</a>
+        <a class="btn btn-primary nav-register" asp-area="Identity" asp-page="/Account/Register" asp-route-returnUrl="@returnUrl">Đăng ký</a>
     }
-</ul>
+</div>

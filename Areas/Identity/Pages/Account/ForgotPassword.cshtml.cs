@@ -68,7 +68,7 @@ namespace WebBanHang.Areas.Identity.Pages.Account
 
                 await _emailSender.SendEmailAsync(
                     storedEmail,
-                    "Đặt lại mật khẩu WebBanHang",
+                    "Đặt lại mật khẩu Nova Store",
                     $"Bạn vừa yêu cầu đặt lại mật khẩu. <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>Bấm vào đây</a> để đặt mật khẩu mới.");
 
                 return RedirectToPage("./ForgotPasswordConfirmation");

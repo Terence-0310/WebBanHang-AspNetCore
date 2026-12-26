@@ -1,28 +1,46 @@
 @model ProductListViewModel
 @{
     ViewData["Title"] = "Trang chủ";
-    var heading = ViewBag.CategoryName is string name ? $"Danh mục: {name}" : "Sản phẩm nổi bật";
+    var isSearch = !string.IsNullOrWhiteSpace(Model.Keyword);
+    var heading = ViewBag.CategoryName is string name ? name : isSearch ? "Kết quả tìm kiếm" : "Tất cả sản phẩm";
+    // Banner chỉ hiện ở trang đầu khi chưa lọc hay tìm kiếm
+    var showHero = !isSearch && Model.CategoryId is null && Model.CurrentPage == 1;
+    var heroProducts = Model.Products.Where(p => p.ImageUrl is not null).Take(3).ToList();
 }
-@* Banner chào mừng kèm ô tìm kiếm *@
-<div class="welcome mb-4">
-    <h2 class="mb-1">Chào mừng đến WebBanHang</h2>
-    <p class="mb-3">Khám phá các sản phẩm công nghệ với giá tốt.</p>
-    <form asp-action="Index" method="get" class="d-flex gap-2">
-        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
-        <input name="keyword" value="@Model.Keyword" class="form-control" placeholder="Bạn muốn tìm sản phẩm gì?" />
-        <button type="submit" class="btn btn-light text-nowrap">Tìm kiếm</button>
-    </form>
-</div>
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0">@heading</h4>
-    <span class="text-muted small">@Model.TotalItems sản phẩm</span>
+@if (showHero)
+{
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Laptop, điện&nbsp;thoại và phụ&nbsp;kiện</h1>
+            <a href="#products" class="btn btn-primary">Xem sản phẩm</a>
+        </div>
+        @if (heroProducts.Count == 3)
+        {
+            <div class="hero-photos">
+                @foreach (var item in heroProducts)
+                {
+                    <a asp-action="Details" asp-route-id="@item.Id"><img src="@item.ImageUrl" alt="@item.Name" /></a>
+                }
+            </div>
+        }
+    </section>
+}
+<div class="list-heading" id="products">
+    <h2>@heading</h2>
+    @if (isSearch)
+    {
+        <span>@Model.TotalItems sản phẩm cho “@Model.Keyword”</span>
+    }
 </div>
 @if (!Model.Products.Any())
 {
-    <div class="alert alert-light border">Không có sản phẩm phù hợp.</div>
+    <div class="empty-state">
+        <p>Không có sản phẩm phù hợp. Hãy thử từ khóa ngắn hơn hoặc chọn danh mục khác.</p>
+        <a asp-action="Index" asp-route-categoryId="" asp-route-keyword="" class="btn btn-outline-primary">Xem tất cả sản phẩm</a>
+    </div>
 }
-@* Lưới sản phẩm: 1 cột (điện thoại), 2 cột (tablet), 3 cột (máy tính) *@
-<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 mb-4">
+@* Lưới sản phẩm: 2 cột (điện thoại), 3 cột (tablet), 4 cột (máy tính) *@
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4 mb-4">
     @foreach (var item in Model.Products)
     {
         <div class="col"><partial name="_ProductCard" model="item" /></div>

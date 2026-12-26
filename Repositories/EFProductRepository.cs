@@ -74,7 +74,7 @@ public class EFProductRepository(ApplicationDbContext context) : IProductReposit
     {
         var query = Filter(keyword, categoryId);
         var total = await query.CountAsync();
-        var items = await query.AsNoTracking()
+        var items = await query.Include(p => p.Images).AsNoTracking()   // kèm ảnh phụ cho thẻ sản phẩm
             .OrderBy(p => p.Name).ThenBy(p => p.Id)
             .Skip((Math.Max(page, 1) - 1) * pageSize)
             .Take(pageSize)

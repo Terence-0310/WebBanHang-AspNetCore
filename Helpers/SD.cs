@@ -7,7 +7,7 @@ public static class SD
     public const string Role_Employee = "Employee";
     public static readonly string[] AllRoles = [Role_Admin, Role_Employee, Role_Customer];
 
-    // Tên policy phân quyền (Yêu cầu 8 – Bài 4)
+    // Tên policy phân quyền
     public const string Policy_AdminArea = "AdminArea";           // Admin, Employee: vào khu vực quản trị
     public const string Policy_ManageProducts = "ManageProducts"; // Admin, Employee: thêm/sửa sản phẩm
     public const string Policy_DeleteProducts = "DeleteProducts"; // chỉ Admin: xóa sản phẩm
