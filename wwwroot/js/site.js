@@ -10,7 +10,6 @@
     onScroll();
 
     // ----- Banner: thanh tiến trình (CSS) chạy đầy thì sang ảnh kế, nên rê chuột làm dừng thanh là banner cũng dừng theo -----
-    // Người dùng chọn giảm chuyển động thì không có animation, banner đứng yên và vẫn bấm chuyển được
     const hero = document.getElementById('hero');
     if (hero) {
         const carousel = new bootstrap.Carousel(hero, { interval: false, ride: false, pause: false });
@@ -20,6 +19,34 @@
             dot.toggleAttribute('aria-current', i === event.to);
         }));
         hero.addEventListener('animationend', event => { if (event.animationName === 'progress') carousel.next(); });
+        // Máy tắt hiệu ứng động thì không có thanh tiến trình: dùng hẹn giờ, ảnh chỉ mờ dần chứ không di chuyển
+        if (calm) {
+            let timer;
+            const isPaused = () => document.hidden || hero.matches(':has(:focus-visible)') || (matchMedia('(hover: hover)').matches && hero.matches(':hover'));
+            const wait = () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => isPaused() ? wait() : carousel.next(), 5000);
+            };
+            hero.addEventListener('slid.bs.carousel', wait);
+            wait();
+        }
+        // Kéo chuột ngang để chuyển (điện thoại: Bootstrap đã hỗ trợ vuốt)
+        let startX = null, dragged = false;
+        hero.addEventListener('dragstart', event => event.preventDefault());
+        hero.addEventListener('pointerdown', event => {
+            dragged = false;
+            startX = event.pointerType === 'mouse' && event.button === 0 ? event.clientX : null;
+        });
+        addEventListener('pointerup', event => {
+            if (startX === null) return;
+            const distance = event.clientX - startX;
+            startX = null;
+            if (Math.abs(distance) < 50) return;
+            dragged = true;
+            if (distance < 0) carousel.next(); else carousel.prev();
+        });
+        // Vừa kéo xong thì không tính là bấm vào sản phẩm
+        hero.addEventListener('click', event => { if (dragged) event.preventDefault(); dragged = false; }, true);
     }
 
     // ----- Hiện dần khi cuộn tới; phần đang thấy sẵn thì giữ nguyên để không bị nháy -----

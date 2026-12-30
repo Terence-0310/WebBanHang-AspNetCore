@@ -17,7 +17,7 @@ public interface IPaymentService
     // Ghi nhận kết quả VNPay (chữ ký đã được kiểm tra); trả về mã đơn và mã phản hồi theo quy định của VNPay
     Task<(int? OrderId, string Code)> RecordVnPayAsync(VnPayResult result);
     // Cửa hàng tự đối chiếu sao kê rồi xác nhận
-    Task<bool> ConfirmManuallyAsync(int orderId);
+    Task<bool> ConfirmManuallyAsync(int orderId, string? actor);
     // Hỏi SePay các giao dịch mới; trả về false nếu không hỏi được
     Task<bool> SyncAsync(CancellationToken cancellationToken);
 }
@@ -60,11 +60,11 @@ public class PaymentService(ApplicationDbContext context, SePayOptions options, 
         return (order.Id, "00");
     }
 
-    public async Task<bool> ConfirmManuallyAsync(int orderId)
+    public async Task<bool> ConfirmManuallyAsync(int orderId, string? actor)
     {
         var order = await context.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId);
         return order is { AwaitingPayment: true }
-            && await SaveAsync($"MANUAL-{orderId}", orderId, order.TotalPrice - order.PaidAmount, "Cửa hàng xác nhận thủ công");
+            && await SaveAsync($"MANUAL-{orderId}", orderId, order.TotalPrice - order.PaidAmount, "Cửa hàng xác nhận thủ công", actor);
     }
 
     public async Task<bool> SyncAsync(CancellationToken cancellationToken)
@@ -112,7 +112,7 @@ public class PaymentService(ApplicationDbContext context, SePayOptions options, 
         return codes;
     }
 
-    private async Task<bool> SaveAsync(string transactionId, int orderId, decimal amount, string? content)
+    private async Task<bool> SaveAsync(string transactionId, int orderId, decimal amount, string? content, string? actor = null)
     {
         if (await context.PaymentTransactions.AnyAsync(t => t.TransactionId == transactionId)) return true;
         await using var transaction = await context.Database.BeginTransactionAsync();
@@ -123,6 +123,7 @@ public class PaymentService(ApplicationDbContext context, SePayOptions options, 
                 TransactionId = transactionId, OrderId = orderId, Amount = amount, CreatedAt = DateTime.UtcNow,
                 Content = content?.Length > 500 ? content[..500] : content
             });
+            context.OrderHistories.Add(new OrderHistory { OrderId = orderId, Action = $"Đã nhận {amount.ToVnd()}", Note = $"Giao dịch {transactionId}", Actor = actor });
             await context.SaveChangesAsync();
         }
         catch (DbUpdateException e) when (e.InnerException is SqlException { Number: 2601 or 2627 })

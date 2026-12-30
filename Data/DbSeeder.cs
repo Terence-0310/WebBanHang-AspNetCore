@@ -77,7 +77,21 @@ public static class DbSeeder
             Sample(2, "Xiaomi Redmi Note 10 Pro", 5_490_000, "Điện thoại 6.67 inch, camera 108 MP", "redmi-note-10-pro-lung.jpg", "redmi-note-10-pro-man-hinh.jpg", "redmi-note-10-pro-camera.jpg", "redmi-note-10-pro.jpg"),
             Sample(3, "Chuột Logitech MX Master 3S", 2_290_000, "Chuột không dây cho dân văn phòng", "mx-master-3s.jpg", "mx-master-3s-tren.jpg", "mx-master-3s-canh.jpg"),
             Sample(3, "Tai nghe AirPods Pro 2", 5_690_000, "Tai nghe không dây chống ồn chủ động", "airpods-pro-2.jpg", "airpods-pro-2-tai-nghe.jpg", "airpods-pro-2-hop.jpg"),
-            Sample(3, "Bàn phím cơ Mars Gaming MK6", 890_000, "Bàn phím cơ có đèn nền RGB", "ban-phim-mk6.jpg", "ban-phim-mk6-goc.jpg"));
+            Sample(3, "Bàn phím cơ Mars Gaming MK6", 890_000, "Bàn phím cơ có đèn nền RGB", "ban-phim-mk6.jpg", "ban-phim-mk6-goc.jpg"),
+            Sample(1, "MacBook Pro 14 inch M5", 41_990_000, "Laptop 14 inch, chip Apple M5, màu đen không gian", "macbook-pro-14-m5.jpg"),
+            Sample(1, "Microsoft Surface Laptop Studio", 45_990_000, "Laptop 14.4 inch cảm ứng, màn hình gập kéo ra trước để vẽ", "surface-laptop-studio.jpg", "surface-laptop-studio-gap.jpg", "surface-laptop-studio-bang.jpg"),
+            Sample(2, "Google Pixel 8", 13_990_000, "Điện thoại 6.2 inch, camera chính 50 MP, màu hồng", "pixel-8.jpg", "pixel-8-lung.jpg", "pixel-8-man-hinh.jpg"),
+            Sample(3, "Kẹp điện thoại gắn chân máy", 120_000, "Kẹp giữ điện thoại, chân ren gắn được vào tripod", "kep-dien-thoai.jpg"),
+            Sample(3, "Cáp sạc USB-C to USB-C Samsung", 190_000, "Cáp hai đầu USB-C, sạc và truyền dữ liệu", "cap-usb-c.jpg"),
+            Sample(3, "Thẻ nhớ microSD SanDisk Ultra 32GB", 150_000, "Thẻ nhớ microSDHC Class 10, A1 cho điện thoại và máy ảnh", "the-nho-sandisk.jpg", "the-nho-sandisk-adapter.jpg"),
+            Sample(3, "Củ sạc nhanh USB-C 30W GaN", 390_000, "Củ sạc nhỏ gọn cổng USB-C, công suất 30W", "cu-sac-30w.jpg"),
+            Sample(3, "Sạc dự phòng Xiaomi Mi Power Bank Pro", 590_000, "Pin dự phòng 10.000 mAh, vỏ kim loại, sạc nhanh QC 3.0", "sac-du-phong-xiaomi.jpg", "sac-du-phong-xiaomi-canh.jpg"),
+            Sample(3, "Đế sạc không dây Anker", 450_000, "Đế sạc không dây dạng tròn cho điện thoại hỗ trợ Qi", "sac-khong-day-anker.jpg", "sac-khong-day-anker-day.jpg"),
+            Sample(3, "Sạc MagSafe cho iPhone", 1_090_000, "Sạc không dây nam châm, đầu cáp USB-C, dùng cho iPhone 12 trở lên", "sac-magsafe.jpg", "sac-magsafe-tay.jpg"),
+            Sample(3, "Ốp lưng silicone iPhone 17", 1_390_000, "Ốp silicone chính hãng Apple màu đen, dùng cho iPhone 17", "op-lung-iphone-17.jpg", "op-lung-iphone-17-hop.jpg", "op-lung-iphone-17-hop-sau.jpg"),
+            Sample(3, "Loa Bluetooth JBL Go 2", 790_000, "Loa bỏ túi chống nước, màu xanh dương", "loa-jbl-go-2.jpg", "loa-jbl-go-2-sau.jpg", "loa-jbl-go-2-tay.jpg"),
+            Sample(3, "Apple Watch Series 8", 8_990_000, "Đồng hồ thông minh kết nối iPhone, dây cao su màu đen", "apple-watch-series-8.jpg"),
+            Sample(3, "Tai nghe Samsung Galaxy Buds+", 1_990_000, "Tai nghe không dây kèm hộp sạc, màu xanh nhạt", "galaxy-buds-plus.jpg", "galaxy-buds-plus-hop.jpg", "galaxy-buds-plus-sac.jpg"));
         await context.SaveChangesAsync();
     }
 }

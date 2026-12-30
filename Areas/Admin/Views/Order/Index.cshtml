@@ -31,6 +31,7 @@
                     <td class="text-end text-nowrap"><price value="@order.TotalPrice"></price></td>
                     <td><span class="badge @order.Status.ToBadge()">@order.Status.ToLabel()</span>
                         @if (order.NeedsRefund) { <span class="badge bg-danger">Cần hoàn tiền</span> }
+                        else if (order.RefundedAmount > 0) { <span class="badge bg-light text-dark border">Đã hoàn tiền</span> }
                         else if (order.PaidAt is not null) { <span class="badge bg-success">Đã trả tiền</span> }
                         else if (order.AwaitingPayment) { <span class="badge bg-light text-dark border">Chưa trả tiền</span> }
                     </td>

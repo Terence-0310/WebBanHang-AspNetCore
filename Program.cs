@@ -72,6 +72,7 @@ if (sePay.IsEnabled && !string.IsNullOrWhiteSpace(sePay.ApiKey))
 // VNPay: chỉ hiện khi đã đặt VnPay:TmnCode và VnPay:HashSecret
 builder.Services.AddSingleton(builder.Configuration.GetSection("VnPay").Get<VnPayOptions>() ?? new VnPayOptions());
 builder.Services.AddSingleton<VnPayService>();
+builder.Services.AddHostedService<ExpiredOrderWorker>();   // đơn VNPay quá hạn chưa trả tiền thì tự hủy
 
 // Phân quyền theo Policy thay vì ghi cứng tên vai trò
 builder.Services.AddAuthorization(options =>

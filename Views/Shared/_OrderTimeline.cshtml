@@ -2,7 +2,7 @@
 @{ OrderStatus[] steps = [OrderStatus.Pending, OrderStatus.Confirmed, OrderStatus.Shipping, OrderStatus.Completed]; }
 @if (Model.Status == OrderStatus.Cancelled)
 {
-    <p class="alert alert-secondary">Đơn hàng này đã bị hủy.</p>
+    <p class="alert alert-secondary">Đơn hàng này đã bị hủy.@(Model.CancelReason is null ? "" : $" Lý do: {Model.CancelReason}.")</p>
 }
 else
 {

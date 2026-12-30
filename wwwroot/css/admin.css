@@ -34,3 +34,10 @@
     .admin-sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
     .admin-main { padding: 16px; }
 }
+.order-note-form { display: flex; flex-wrap: wrap; gap: 12px; }
+.order-note-form .form-control { flex: 1 1 260px; }
+.order-history { margin: 0; padding: 0; list-style: none; }
+.order-history li { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+.order-history time { width: 150px; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.order-history div { flex: 1 1 240px; overflow-wrap: anywhere; }
+.order-history span { display: block; color: var(--muted); font-size: .9rem; }

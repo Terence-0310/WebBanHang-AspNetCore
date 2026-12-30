@@ -7,10 +7,14 @@
 {
     <p class="alert alert-success">Cảm ơn bạn đã mua hàng. Mã giảm giá tặng bạn nằm trong mục <a asp-controller="Coupon" asp-action="Index">Mã giảm giá</a>.</p>
 }
+@if (Model.PaymentDeadline is { } deadline && !Model.IsPaymentExpired)
+{
+    <p class="alert alert-warning">Vui lòng thanh toán trước <strong>@deadline.ToVietnamTime().ToString("HH:mm dd/MM/yyyy")</strong>. Quá hạn, đơn hàng tự hủy và mã giảm giá được trả lại cho bạn.</p>
+}
 <partial name="_OrderInfo" model="Model" />
 <partial name="_OrderLines" model="Model" />
 <div class="cart-actions">
-    @if (Model.AwaitingPayment)
+    @if (Model.AwaitingPayment && !Model.IsPaymentExpired)
     {
         <a asp-controller="Payment" asp-action="Pay" asp-route-id="@Model.Id" class="btn btn-primary">Thanh toán ngay</a>
     }

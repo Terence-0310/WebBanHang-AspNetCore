@@ -32,8 +32,21 @@ public class Order
     public DateTime? PaidAt { get; set; }   // khác null: đã nhận đủ tiền trả trước
     [NotMapped]
     public bool AwaitingPayment => PaymentMethod != PaymentMethod.Cod && PaidAt is null && Status == OrderStatus.Pending;
+    // Đơn VNPay phải thanh toán trong thời gian này, quá hạn thì tự hủy (ExpiredOrderWorker)
+    public static readonly TimeSpan VnPayTimeLimit = TimeSpan.FromHours(2);
     [NotMapped]
-    public bool NeedsRefund => Status == OrderStatus.Cancelled && PaidAmount > 0;
+    public DateTime? PaymentDeadline => AwaitingPayment && PaymentMethod == PaymentMethod.VnPay ? OrderDate + VnPayTimeLimit : null;
+    [NotMapped]
+    public bool IsPaymentExpired => PaymentDeadline <= DateTime.UtcNow;
+    [NotMapped]
+    public bool NeedsRefund => Status == OrderStatus.Cancelled && AmountToRefund > 0;
+    // Số tiền cửa hàng đã trả lại cho khách; tiền về thêm sau đó thì đơn lại hiện cần hoàn phần mới
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal RefundedAmount { get; set; }
+    [NotMapped]
+    public decimal AmountToRefund => PaidAmount - RefundedAmount;
+    [StringLength(250)]
+    public string? CancelReason { get; set; }   // khách nhìn thấy
     [Display(Name = "Trạng thái")]
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     [Required, StringLength(100)]
@@ -49,4 +62,5 @@ public class Order
     [Display(Name = "Ghi chú")]
     public string? Notes { get; set; }
     public List<OrderDetail> OrderDetails { get; set; } = [];
+    public List<OrderHistory> Histories { get; set; } = [];
 }

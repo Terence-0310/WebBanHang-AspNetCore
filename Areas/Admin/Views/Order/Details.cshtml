@@ -14,13 +14,45 @@
             <button type="submit" class="btn btn-primary">Xác nhận đã nhận tiền</button>
         </form>
     }
-    @foreach (var next in Model.Status.NextStatuses().Where(s => s != OrderStatus.Confirmed || !Model.AwaitingPayment))
+    @foreach (var next in Model.Status.NextStatuses().Where(s => s != OrderStatus.Cancelled && (s != OrderStatus.Confirmed || !Model.AwaitingPayment)))
     {
-        var isCancel = next == OrderStatus.Cancelled;
-        <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" data-confirm="@(isCancel ? "Hủy đơn hàng và hoàn lại tồn kho?" : null)">
+        <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" data-confirm="@(next == OrderStatus.Completed ? "Khách đã nhận hàng và trả đủ tiền? Đơn hoàn thành không đổi lại được." : null)">
             <input type="hidden" name="status" value="@next" />
-            <button type="submit" class="btn @(isCancel ? "btn-outline-danger" : "btn-primary")">@(isCancel ? "Hủy đơn hàng" : $"Chuyển sang: {next.ToLabel()}")</button>
+            <button type="submit" class="btn btn-primary">Chuyển sang: @next.ToLabel()</button>
         </form>
     }
     <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
 </div>
+@if (Model.NeedsRefund)
+{
+    <h3 class="box-title mt-4">Hoàn tiền cho khách</h3>
+    <p class="text-muted">Chuyển trả @Model.AmountToRefund.ToVnd() @(Model.PaymentMethod == PaymentMethod.VnPay ? "trên trang quản lý của VNPay" : "qua ngân hàng") trước, sau đó ghi nhận ở đây.</p>
+    <form asp-action="Refund" asp-route-id="@Model.Id" asp-route-amount="@Model.AmountToRefund.ToString(System.Globalization.CultureInfo.InvariantCulture)" method="post" class="order-note-form" data-confirm="Đã chuyển trả @Model.AmountToRefund.ToVnd() cho khách?">
+        <input name="note" class="form-control" maxlength="250" placeholder="Mã giao dịch hoàn tiền (nếu có)" aria-label="Mã giao dịch hoàn tiền" />
+        <button type="submit" class="btn btn-primary">Đã hoàn tiền</button>
+    </form>
+}
+@if (Model.Status.NextStatuses().Contains(OrderStatus.Cancelled))
+{
+    <h3 class="box-title mt-4">Hủy đơn hàng</h3>
+    <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" class="order-note-form" data-confirm="Hủy đơn hàng và hoàn lại tồn kho?">
+        <input type="hidden" name="status" value="@OrderStatus.Cancelled" />
+        <input name="reason" class="form-control" list="cancel-reasons" required maxlength="250" placeholder="Lý do hủy, khách hàng sẽ thấy" aria-label="Lý do hủy" />
+        <datalist id="cancel-reasons">
+            <option value="Sản phẩm tạm hết hàng"></option>
+            <option value="Không liên hệ được với khách hàng"></option>
+            <option value="Khách hàng yêu cầu hủy"></option>
+            <option value="Khách hàng không nhận hàng"></option>
+            <option value="Địa chỉ giao hàng không hợp lệ"></option>
+        </datalist>
+        <button type="submit" class="btn btn-outline-danger">Hủy đơn hàng</button>
+    </form>
+}
+<h3 class="box-title mt-4">Lịch sử xử lý</h3>
+@if (Model.Histories.Count == 0) { <p class="text-muted">Đơn này được đặt trước khi có tính năng lịch sử.</p> }
+<ul class="order-history">
+    @foreach (var item in Model.Histories)
+    {
+        <li><time>@item.CreatedAt.ToVietnamTime().ToString("dd/MM/yyyy HH:mm")</time><div><strong>@item.Action</strong>@(item.Note is null ? "" : $" – {item.Note}")<span>@(item.Actor ?? "Hệ thống")</span></div></li>
+    }
+</ul>

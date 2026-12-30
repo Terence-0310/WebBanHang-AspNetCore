@@ -10,6 +10,7 @@ public class OrderService(ApplicationDbContext context, ICouponRepository coupon
     public async Task<PlaceOrderResult> PlaceOrderAsync(string userId, CheckoutViewModel form, ShoppingCart cart)
     {
         if (cart.Items.Count == 0) return new(null, "Giỏ hàng đang trống");
+        var customer = await context.Users.Where(u => u.Id == userId).Select(u => u.Email).FirstOrDefaultAsync();
         var order = new Order
         {
             UserId = userId, OrderDate = DateTime.UtcNow,
@@ -69,6 +70,7 @@ public class OrderService(ApplicationDbContext context, ICouponRepository coupon
         }
         if (order.TotalPrice != cart.TotalPrice)
             return new(null, "Ưu đãi vừa thay đổi, vui lòng kiểm tra lại tổng tiền");
+        order.Histories.Add(new OrderHistory { Action = "Đặt hàng", Note = order.PaymentMethod.ToLabel(), Actor = customer });
         context.Orders.Add(order);
         await context.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -80,7 +82,7 @@ public class OrderService(ApplicationDbContext context, ICouponRepository coupon
             .OrderByDescending(o => o.Id)
             .ToListAsync();
     public async Task<Order?> GetByIdAsync(int id, string? userId = null)
-        => await context.Orders.Include(o => o.OrderDetails).Include(o => o.User).AsNoTracking()
+        => await context.Orders.Include(o => o.OrderDetails).Include(o => o.Histories.OrderByDescending(h => h.Id)).Include(o => o.User).AsSplitQuery().AsNoTracking()
             .FirstOrDefaultAsync(o => o.Id == id && (userId == null || o.UserId == userId));
     public async Task<(List<Order> Items, int TotalItems)> SearchPagedAsync(string? keyword, OrderStatus? status, int page, int pageSize)
     {
@@ -99,23 +101,36 @@ public class OrderService(ApplicationDbContext context, ICouponRepository coupon
             .ToListAsync();
         return (items, total);
     }
-    public async Task<bool> ChangeStatusAsync(int id, OrderStatus newStatus)
+    public async Task<bool> ChangeStatusAsync(int id, OrderStatus newStatus, string? actor, string? cancelReason = null)
     {
         var current = await context.Orders.Where(o => o.Id == id).Select(o => (OrderStatus?)o.Status).FirstOrDefaultAsync();
         if (current is null || !current.Value.NextStatuses().Contains(newStatus)) return false;
-        return await UpdateStatusAsync(id, current.Value, newStatus);
+        return await UpdateStatusAsync(id, current.Value, newStatus, actor, cancelReason);
     }
-    public async Task<bool> CancelByCustomerAsync(int id, string userId)
+    public async Task<bool> RecordRefundAsync(int id, decimal amount, string? note, string? actor)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        // Bấm hai lần hoặc hai người cùng bấm thì chỉ ghi nhận một lần
+        var updated = await context.Orders
+            .Where(o => o.Id == id && o.Status == OrderStatus.Cancelled && amount > 0 && o.PaidAmount - o.RefundedAmount == amount)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.RefundedAmount, o => o.PaidAmount));
+        if (updated == 0) return false;
+        context.OrderHistories.Add(new OrderHistory { OrderId = id, Action = $"Đã hoàn {amount.ToVnd()}", Note = note, Actor = actor });
+        await context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return true;
+    }
+    public async Task<bool> CancelByCustomerAsync(int id, string userId, string? actor)
         => await context.Orders.AnyAsync(o => o.Id == id && o.UserId == userId)
-           && await UpdateStatusAsync(id, OrderStatus.Pending, OrderStatus.Cancelled, onlyUnpaid: true);
-    public async Task CancelExpiredAsync(DateTime before)
+           && await UpdateStatusAsync(id, OrderStatus.Pending, OrderStatus.Cancelled, actor, "Khách hàng tự hủy", onlyUnpaid: true);
+    public async Task CancelExpiredAsync(PaymentMethod method, DateTime before)
     {
         var ids = await context.Orders
-            .Where(o => o.PaymentMethod == PaymentMethod.BankTransfer && o.Status == OrderStatus.Pending && o.PaidAmount == 0 && o.OrderDate < before)
+            .Where(o => o.PaymentMethod == method && o.Status == OrderStatus.Pending && o.PaidAmount == 0 && o.OrderDate < before)
             .Select(o => o.Id).ToListAsync();
-        foreach (var id in ids) await UpdateStatusAsync(id, OrderStatus.Pending, OrderStatus.Cancelled, onlyUnpaid: true);
+        foreach (var id in ids) await UpdateStatusAsync(id, OrderStatus.Pending, OrderStatus.Cancelled, null, "Quá hạn thanh toán", onlyUnpaid: true);
     }
-    private async Task<bool> UpdateStatusAsync(int id, OrderStatus from, OrderStatus to, bool onlyUnpaid = false)
+    private async Task<bool> UpdateStatusAsync(int id, OrderStatus from, OrderStatus to, string? actor, string? cancelReason, bool onlyUnpaid = false)
     {
         await using var transaction = await context.Database.BeginTransactionAsync();
         // Chỉ đổi khi trạng thái vẫn là "from": bấm hủy hai lần cũng chỉ hoàn kho một lần
@@ -126,6 +141,11 @@ public class OrderService(ApplicationDbContext context, ICouponRepository coupon
         var updated = await query
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, to));
         if (updated == 0) return false;
+        var reason = to == OrderStatus.Cancelled ? cancelReason : null;
+        if (reason is not null)
+            await context.Orders.Where(o => o.Id == id).ExecuteUpdateAsync(s => s.SetProperty(o => o.CancelReason, reason));
+        context.OrderHistories.Add(new OrderHistory { OrderId = id, Action = to.ToLabel(), Note = reason, Actor = actor });
+        await context.SaveChangesAsync();
         if (to == OrderStatus.Cancelled)
         {
             var details = await context.OrderDetails.AsNoTracking()

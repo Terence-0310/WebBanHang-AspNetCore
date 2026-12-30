@@ -59,7 +59,7 @@ Google: tạo OAuth Client trên Google Cloud Console với Redirect URI `http:/
 - Tự thực hiện, yêu cầu 1–7:
   1. Số lượng trong giỏ trên menu (`CartSummaryViewComponent`).
   2. Lịch sử đơn hàng (`/Order`): chỉ xem được đơn của mình, hủy được khi đơn còn chờ xác nhận.
-  3. Quản lý đơn hàng (`/Admin/Order`, policy `ManageOrders`): tìm, lọc theo trạng thái, phân trang, chuyển trạng thái Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn thành, hoặc Đã hủy.
+  3. Quản lý đơn hàng (`/Admin/Order`, policy `ManageOrders`): tìm, lọc theo trạng thái, phân trang, chuyển trạng thái Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn thành, hoặc Đã hủy (bắt buộc ghi lý do, khách xem được). Mọi thao tác được ghi vào `OrderHistories`: việc gì, ai làm, lúc nào.
   4. Kiểm tra lại giá: nếu giá đổi sau khi thêm vào giỏ, khách được báo và phải xác nhận lại.
   5. Tồn kho (`Product.Stock`) trừ trong transaction bằng câu `UPDATE ... WHERE Stock >= số lượng`, nên không bán vượt kho khi nhiều người mua cùng lúc; hủy đơn thì hoàn kho.
   6. Mã giảm giá (`/Admin/Coupon`): giảm theo phần trăm (có mức tối đa) hoặc số tiền, đơn tối thiểu, thời hạn, số lượt. Áp dụng ở trang giỏ hàng hoặc trang đặt hàng; điều kiện được kiểm tra lại khi đặt hàng; hủy đơn thì trả lại lượt. Đơn hàng chép lại mã và số tiền đã giảm. Mã mẫu (Development): `CHAOBAN` (đơn đầu tiên), `NAMMOI2027`, `NOVA1TR`, `GIAM10`, `GIAM200K`. Đơn hoàn thành thì khách được tặng một mã `CAMON...` riêng, dùng một lần trong 30 ngày. Khách xem và chọn mã ở `/Coupon`, trang giỏ hàng và trang đặt hàng.
@@ -68,9 +68,9 @@ Google: tạo OAuth Client trên Google Cloud Console với Redirect URI `http:/
      - Mỗi đơn có mã riêng `NOVA` + 8 ký tự trong nội dung chuyển khoản. Trang `/Payment/Pay/{id}` hiện mã QR và tự chuyển khi nhận đủ tiền.
      - Tiền được ghi nhận bằng ba cách: SePay gọi webhook (khi web có tên miền công khai), `PaymentWorker` hỏi API SePay 10 giây một lần (khi có `SePay:ApiKey`), hoặc nhân viên bấm "Xác nhận đã nhận tiền".
      - `PaymentTransactions.TransactionId` là duy nhất nên một giao dịch báo nhiều lần chỉ cộng một lần. Chuyển thiếu thì trang hiện mã QR cho phần còn lại.
-     - Chưa nhận đủ tiền thì không chuyển được sang "Đã xác nhận". Đơn đã trả tiền mà bị hủy hiện "Cần hoàn tiền"; việc hoàn tiền làm thủ công.
-     - Đơn chưa trả tiền sau 24 giờ tự hủy và nhả tồn kho (chỉ khi có `SePay:ApiKey` và vừa kiểm tra được với SePay).
-  9. Thanh toán VNPay sandbox (`VnPayService`, `PaymentController`): ký và kiểm tra HMAC-SHA512, sai chữ ký hoặc sai số tiền thì không cập nhật đơn. Kết quả nhận qua `/Payment/VnPayReturn` (khách quay về) và IPN `/api/payments/vnpay` (khi web có tên miền công khai); một giao dịch chỉ ghi nhận một lần. Thanh toán thất bại hoặc bị hủy thì đơn vẫn chờ, bấm "Thanh toán ngay" để trả lại.
+     - Chưa nhận đủ tiền thì không chuyển được sang "Đã xác nhận". Đơn đã trả tiền mà bị hủy hiện "Cần hoàn tiền"; cửa hàng tự chuyển trả rồi bấm "Đã hoàn tiền" để ghi nhận.
+     - Đơn chuyển khoản chưa trả tiền sau 24 giờ tự hủy và nhả tồn kho (chỉ khi có `SePay:ApiKey` và vừa kiểm tra được với SePay).
+  9. Thanh toán VNPay sandbox (`VnPayService`, `PaymentController`): ký và kiểm tra HMAC-SHA512, sai chữ ký hoặc sai số tiền thì không cập nhật đơn. Kết quả nhận qua `/Payment/VnPayReturn` (khách quay về) và IPN `/api/payments/vnpay` (khi web có tên miền công khai); một giao dịch chỉ ghi nhận một lần. Thanh toán thất bại hoặc bị hủy thì đơn vẫn chờ, bấm "Thanh toán ngay" để trả lại. Đơn chưa trả tiền sau 2 giờ (`Order.VnPayTimeLimit`) được `ExpiredOrderWorker` tự hủy, hoàn kho và trả lại lượt mã giảm giá.
      Thẻ thử: NCB `9704198526191432198`, NGUYEN VAN A, phát hành 07/15, OTP 123456.
 - Migration gán tồn kho 20 cho các sản phẩm đã có.
 
@@ -94,7 +94,7 @@ Google: tạo OAuth Client trên Google Cloud Console với Redirect URI `http:/
 - Gói `Microsoft.VisualStudio.Web.CodeGeneration.Design` (cho Scaffolding) kéo theo NuGet.Packaging 6.12.1 có cảnh báo bảo mật mức thấp NU1901; chỉ dùng lúc thiết kế.
 
 ## Nguồn ảnh sản phẩm
-Ảnh lấy từ Wikimedia Commons, đã thu nhỏ; ảnh cận cảnh của Dell, ROG và AirPods được cắt từ ảnh gốc:
+Ảnh lấy từ Wikimedia Commons, đã thu nhỏ; ảnh cận cảnh của Dell, ROG, AirPods và ảnh kẹp điện thoại, đế sạc Anker được cắt từ ảnh gốc:
 - Laptop: "Dell Inspiron 7472" – Kskhh, CC BY-SA 4.0.
 - iPhone 16: "IPhone 16 Ultramarine Rear" – Padgriffin, CC BY 4.0; "IPhone 16 packaging" – Olgierd Rudak, CC0; "Front camera of iPhone 16" – Kyu3a, CC BY-SA 4.0.
 - Tai nghe: "Sony WH-1000XM3" (3 ảnh) – www.digitalpush.net, CC BY 4.0.
@@ -107,3 +107,17 @@ Google: tạo OAuth Client trên Google Cloud Console với Redirect URI `http:/
 - Chuột: "Logitech MX Master 3S" (3 ảnh) – Hayden Schiff, CC BY 4.0.
 - AirPods Pro 2: "AirPods Pro (2nd generation)" – Hajoon0102, CC BY-SA 4.0.
 - Bàn phím: "Mars Gaming MK6 gaming keyboard" (2 ảnh) – Jorge Franganillo, CC BY 2.0.
+- MacBook Pro 14: "MacBook Pro (14-inch, M5, Space Black)" – AzureSaturn, CC0.
+- Surface Laptop Studio: "Surface Laptop Studio - 1", "- 2", "- 3" – KKPCW, CC BY-SA 4.0.
+- Google Pixel 8: "Google Pixel 8 Rose" (3 ảnh) – IXTA9839, CC BY-SA 4.0.
+- Kẹp điện thoại: "Smartphone tripod braces" – Draco flavus, CC BY-SA 3.0.
+- Cáp USB-C: "Cavo USB-C = USB-C della Samsung" – ItzANormalFioko, CC BY-SA 3.0.
+- Thẻ nhớ: "SanDisk Ultra microSDHC card, 32GB" – Paowee, CC BY-SA 4.0; "SanDisk Ultra 32GB MicroSD card with Adapter - 2015" – Choe Kwangmo, CC0.
+- Củ sạc: "Silicon vs GaN 30W USB-C chargers" – 4300streetcar, CC BY 4.0.
+- Sạc dự phòng: "MiPowerBankPro10000mAhQC30Xiaomi" (2 ảnh) – OnionBulb, CC BY-SA 4.0.
+- Đế sạc Anker: "Wireless Charging Pad 2018", "Wireless Charging Pad" – Seawhelan, CC BY-SA 4.0.
+- Sạc MagSafe: "MagSafe and USB-C Cable Charger for iPhone" – James Tamim, CC BY-SA 4.0; "MagSafe (iPhone)" – Trending Reviews, CC BY 3.0.
+- Ốp lưng: "Apple iPhone 17 Silicone Case (Black)" (3 ảnh) – 茅野ふたば, CC BY-SA 4.0.
+- Loa JBL: "JBL GO2 Bluetooth speaker" (3 ảnh) – Pittigrilli, CC BY-SA 4.0.
+- Apple Watch: "Apple Watch Series 8" – iGeeksBlog, CC BY-SA 4.0.
+- Galaxy Buds+: "SAMSUNG Galaxy Buds+" (3 ảnh) – Dinkun Chen, CC BY-SA 4.0.

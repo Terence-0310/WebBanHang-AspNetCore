@@ -22,6 +22,9 @@ public class VnPayService(VnPayOptions options)
     public string CreatePaymentUrl(Order order, string returnUrl, IPAddress? ip)
     {
         var now = DateTime.UtcNow.ToVietnamTime();   // VNPay dùng giờ GMT+7
+        // Link thanh toán sống 15 phút nhưng không vượt quá hạn của đơn, để khách không trả tiền cho đơn đã tự hủy
+        var expire = now.AddMinutes(15);
+        if (order.PaymentDeadline?.ToVietnamTime() is { } deadline && deadline < expire) expire = deadline;
         var data = new SortedDictionary<string, string>(StringComparer.Ordinal)
         {
             ["vnp_Version"] = "2.1.0",
@@ -30,7 +33,7 @@ public class VnPayService(VnPayOptions options)
             ["vnp_Amount"] = (decimal.Ceiling(order.TotalPrice) * 100).ToString("0", CultureInfo.InvariantCulture),   // VNPay quy định nhân 100
             ["vnp_CurrCode"] = "VND",
             ["vnp_CreateDate"] = now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture),
-            ["vnp_ExpireDate"] = now.AddMinutes(15).ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture),
+            ["vnp_ExpireDate"] = expire.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture),
             ["vnp_IpAddr"] = ip is null || IPAddress.IsLoopback(ip) ? "127.0.0.1" : (ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip).ToString(),
             ["vnp_Locale"] = "vn",
             ["vnp_OrderInfo"] = $"Thanh toan don hang {order.Id}",

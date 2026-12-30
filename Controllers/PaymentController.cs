@@ -16,6 +16,11 @@ public class PaymentController(IOrderService orderService, IPaymentService payme
         if (order is null) return NotFound();
         if (order.AwaitingPayment && order.PaymentMethod == PaymentMethod.VnPay)
         {
+            if (order.IsPaymentExpired)
+            {
+                TempData["Error"] = "Đơn hàng đã quá hạn thanh toán và sẽ tự hủy. Vui lòng đặt lại";
+                return RedirectToAction("Details", "Order", new { id });
+            }
             if (vnPayOptions.IsEnabled)
                 return Redirect(vnPay.CreatePaymentUrl(order, Url.Action(nameof(VnPayReturn), "Payment", null, Request.Scheme)!, HttpContext.Connection.RemoteIpAddress));
             TempData["Error"] = "Cửa hàng đang tạm ngừng nhận thanh toán VNPay";

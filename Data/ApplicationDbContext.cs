@@ -9,6 +9,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
+    public DbSet<OrderHistory> OrderHistories => Set<OrderHistory>();
     public DbSet<Coupon> Coupons => Set<Coupon>();
     public DbSet<UserCart> UserCarts => Set<UserCart>();
     public DbSet<UserCartItem> UserCartItems => Set<UserCartItem>();
