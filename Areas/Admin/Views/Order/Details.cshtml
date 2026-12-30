@@ -1,0 +1,26 @@
+@model Order
+@{ ViewData["Title"] = $"Đơn hàng #{Model.Id}"; }
+<h2 class="mb-3">Đơn hàng #@Model.Id</h2>
+<partial name="_Alerts" />
+<p class="text-muted">Tài khoản đặt hàng: @(Model.User?.Email ?? "đã bị xóa")</p>
+<partial name="_OrderTimeline" model="Model" />
+<partial name="_OrderInfo" model="Model" />
+<partial name="_OrderLines" model="Model" />
+@if (Model.PaymentCode is not null) { <p class="text-muted">@(Model.PaymentMethod == PaymentMethod.VnPay ? "Mã giao dịch VNPay bắt đầu bằng" : "Nội dung chuyển khoản"): <strong>@Model.PaymentCode</strong></p> }
+<div class="cart-actions">
+    @if (Model.AwaitingPayment)
+    {
+        <form asp-action="ConfirmPayment" asp-route-id="@Model.Id" method="post" data-confirm="Đã thấy đủ @((Model.TotalPrice - Model.PaidAmount).ToVnd()) @(Model.PaymentMethod == PaymentMethod.VnPay ? "trên trang quản lý của VNPay" : "trong tài khoản ngân hàng")?">
+            <button type="submit" class="btn btn-primary">Xác nhận đã nhận tiền</button>
+        </form>
+    }
+    @foreach (var next in Model.Status.NextStatuses().Where(s => s != OrderStatus.Confirmed || !Model.AwaitingPayment))
+    {
+        var isCancel = next == OrderStatus.Cancelled;
+        <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post" data-confirm="@(isCancel ? "Hủy đơn hàng và hoàn lại tồn kho?" : null)">
+            <input type="hidden" name="status" value="@next" />
+            <button type="submit" class="btn @(isCancel ? "btn-outline-danger" : "btn-primary")">@(isCancel ? "Hủy đơn hàng" : $"Chuyển sang: {next.ToLabel()}")</button>
+        </form>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+</div>

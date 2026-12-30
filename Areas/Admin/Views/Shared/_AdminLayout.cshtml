@@ -2,6 +2,7 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string name) => controller == name ? "active" : "";
     var canManageCategories = (await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageCategories)).Succeeded;
+    var canManageCoupons = (await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageCoupons)).Succeeded;
     var canManageUsers = (await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageUsers)).Succeeded;
     var canManageOrders = (await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageOrders)).Succeeded;
 }
@@ -13,6 +14,7 @@
     <title>@ViewData["Title"] - Quản trị Nova Store</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
@@ -27,19 +29,23 @@
     <div class="admin-wrapper">
         <nav id="adminMenu" class="admin-sidebar collapse d-md-block">
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link @Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a></li>
-                <li class="nav-item"><a class="nav-link @Active("Product")" asp-area="Admin" asp-controller="Product" asp-action="Index">Sản phẩm</a></li>
+                <li class="nav-item"><a class="nav-link @Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index"><partial name="_Icon" model="@("home")" />Tổng quan</a></li>
+                <li class="nav-item"><a class="nav-link @Active("Product")" asp-area="Admin" asp-controller="Product" asp-action="Index"><partial name="_Icon" model="@("box")" />Sản phẩm</a></li>
                 @if (canManageCategories)
                 {
-                    <li class="nav-item"><a class="nav-link @Active("Category")" asp-area="Admin" asp-controller="Category" asp-action="Index">Danh mục</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Category")" asp-area="Admin" asp-controller="Category" asp-action="Index"><partial name="_Icon" model="@("grid")" />Danh mục</a></li>
                 }
                 @if (canManageOrders)
                 {
-                    <li class="nav-item"><span class="nav-link disabled">Đơn hàng</span></li>
+                    <li class="nav-item"><a class="nav-link @Active("Order")" asp-area="Admin" asp-controller="Order" asp-action="Index"><partial name="_Icon" model="@("receipt")" />Đơn hàng</a></li>
+                }
+                @if (canManageCoupons)
+                {
+                    <li class="nav-item"><a class="nav-link @Active("Coupon")" asp-area="Admin" asp-controller="Coupon" asp-action="Index"><partial name="_Icon" model="@("tag")" />Mã giảm giá</a></li>
                 }
                 @if (canManageUsers)
                 {
-                    <li class="nav-item"><a class="nav-link @Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index">Người dùng</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index"><partial name="_Icon" model="@("users")" />Người dùng</a></li>
                 }
             </ul>
         </nav>
@@ -48,6 +54,7 @@
         </main>
     </div>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

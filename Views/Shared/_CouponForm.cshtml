@@ -1,0 +1,20 @@
+@model ShoppingCart
+@* Ô nhập/bỏ mã giảm giá, dùng chung cho trang giỏ hàng và trang đặt hàng (ViewData["IsCheckout"]) *@
+@{ var checkout = ViewData["IsCheckout"] is true ? "true" : "false"; }
+@if (Model.CouponCode is null)
+{
+    <form asp-controller="ShoppingCart" asp-action="ApplyCoupon" method="post" class="coupon-form" data-cart-form>
+        <input type="hidden" name="checkout" value="@checkout" />
+        <input id="coupon-code" name="code" maxlength="20" required autocomplete="off" class="form-control" placeholder="Mã giảm giá" aria-label="Mã giảm giá" />
+        <button type="submit" class="btn btn-outline-primary">Áp dụng</button>
+    </form>
+    @await Component.InvokeAsync("CouponPicker", new { subtotal = Model.Subtotal, checkout = checkout == "true" })
+}
+else
+{
+    <form asp-controller="ShoppingCart" asp-action="RemoveCoupon" method="post" class="coupon-form applied" data-cart-form>
+        <input type="hidden" name="checkout" value="@checkout" />
+        <span><partial name="_Icon" model="@("tag")" /><strong>@Model.CouponCode</strong></span>
+        <button type="submit" class="btn btn-sm btn-link">Bỏ mã</button>
+    </form>
+}

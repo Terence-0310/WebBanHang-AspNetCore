@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using WebBanHang.Models;
 namespace WebBanHang.Areas.Admin.Models;
 public class UserListItemViewModel
 {
@@ -52,4 +53,8 @@ public class DashboardViewModel
     public int DeletedProductCount { get; set; }
     public int CategoryCount { get; set; }
     public int UserCount { get; set; }
+    public int PendingOrderCount { get; set; }
+    public decimal Revenue { get; set; }
+    public List<Order> RecentOrders { get; set; } = [];
+    public List<Product> LowStockProducts { get; set; } = [];
 }

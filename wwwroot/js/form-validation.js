@@ -10,6 +10,7 @@ document.querySelectorAll('form').forEach(form => {
         else if (value && field.dataset.valEmail && !/^[^\s@]+@[^\s@]+$/.test(value)) message = field.dataset.valEmail;
         else if (value && field.dataset.valLengthMax && value.length > Number(field.dataset.valLengthMax)) message = field.dataset.valLength;
         else if (value && field.dataset.valLengthMin && value.length < Number(field.dataset.valLengthMin)) message = field.dataset.valLength;
+        else if (value && field.dataset.valRegex && !new RegExp(`^(?:${field.dataset.valRegexPattern})$`).test(value)) message = field.dataset.valRegex;
         else if (field.dataset.valEqualto) {
             // data-val-equalto-other="*.Password" -> ô cùng tiền tố, ví dụ Input.Password
             const other = field.dataset.valEqualtoOther.replace('*.', field.name.substring(0, field.name.lastIndexOf('.') + 1));
@@ -30,6 +31,8 @@ document.querySelectorAll('form').forEach(form => {
         if (field.type !== 'file') {
             field.addEventListener('blur', () => validate(field));
             field.addEventListener('change', () => validate(field));
+            // Ô đang báo lỗi thì kiểm tra lại ngay khi gõ để lỗi biến mất đúng lúc
+            field.addEventListener('input', () => { if (field.classList.contains('input-validation-error')) validate(field); });
         }
     });
     form.addEventListener('submit', event => {

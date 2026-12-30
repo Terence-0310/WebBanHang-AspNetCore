@@ -9,6 +9,7 @@
     <div class="alert alert-success" role="status">Nếu email này có tài khoản chưa kích hoạt, liên kết xác nhận đã được gửi. Vui lòng kiểm tra hộp thư.</div>
 }
 <form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     <div class="form-floating mb-3">
         <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
         <label asp-for="Input.Email"></label>

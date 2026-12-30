@@ -12,6 +12,9 @@ public class Product : IAuditable
     [Column(TypeName = "decimal(18,2)")]
     [Display(Name = "Giá")]
     public decimal Price { get; set; }
+    [Range(0, 100_000, ErrorMessage = "Tồn kho từ 0 đến 100.000")]
+    [Display(Name = "Tồn kho")]
+    public int Stock { get; set; }
     [Display(Name = "Mô tả")]
     public string? Description { get; set; }
     [Display(Name = "Ảnh đại diện")]

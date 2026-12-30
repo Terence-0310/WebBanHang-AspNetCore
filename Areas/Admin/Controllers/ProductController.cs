@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -14,7 +15,7 @@ public class ProductController(IProductRepository productRepository,
     ICategoryRepository categoryRepository, IImageStorage imageStorage) : Controller
 {
     private const int PageSize = 8;
-    // GET: /Product?keyword=...&categoryId=...&page=...
+    // GET: /Admin/Product?keyword=...&categoryId=...&page=...
     public async Task<IActionResult> Index(string? keyword, int? categoryId, int page = 1)
     {
         if (page < 1) page = 1;
@@ -47,7 +48,7 @@ public class ProductController(IProductRepository productRepository,
         }
         var product = new Product
         {
-            Name = model.Name.Trim(), Price = model.Price,
+            Name = model.Name.Trim(), Price = model.Price, Stock = model.Stock,
             Description = model.Description, CategoryId = model.CategoryId
         };
         if (model.ImageFile is not null)
@@ -84,6 +85,7 @@ public class ProductController(IProductRepository productRepository,
         var newFiles = new List<string>();
         existing.Name = model.Name.Trim();
         existing.Price = model.Price;
+        existing.Stock = model.Stock;
         existing.Description = model.Description;
         existing.CategoryId = model.CategoryId;
         if (model.ImageFile is not null)
@@ -138,7 +140,7 @@ public class ProductController(IProductRepository productRepository,
         TempData["Message"] = "Đã chuyển sản phẩm vào thùng rác";
         return RedirectToAction(nameof(Index));
     }
-    // GET: /Product/Trash – danh sách sản phẩm đã xóa mềm
+    // GET: /Admin/Product/Trash – danh sách sản phẩm đã xóa mềm
     [Authorize(Policy = SD.Policy_DeleteProducts)]
     public async Task<IActionResult> Trash() => View(await productRepository.GetDeletedAsync());
     [HttpPost, ValidateAntiForgeryToken]
@@ -157,7 +159,15 @@ public class ProductController(IProductRepository productRepository,
         var product = await productRepository.GetDeletedByIdAsync(id);
         if (product is null) return NotFound();
         var urls = product.Images.Select(i => i.Url).Prepend(product.ImageUrl).ToList();
-        await productRepository.PermanentDeleteAsync(id);
+        try
+        {
+            await productRepository.PermanentDeleteAsync(id);
+        }
+        catch (DbUpdateException e) when (e.InnerException is SqlException { Number: 547 })   // 547: vi phạm khóa ngoại
+        {
+            TempData["Error"] = $"Không thể xóa vĩnh viễn {product.Name} vì đã có trong đơn hàng. Sản phẩm vẫn được ẩn trong thùng rác.";
+            return RedirectToAction(nameof(Trash));
+        }
         // Xóa file ảnh đại diện và các ảnh phụ trong wwwroot/images
         urls.ForEach(imageStorage.Delete);
         TempData["Message"] = $"Đã xóa vĩnh viễn {product.Name}";
@@ -165,7 +175,7 @@ public class ProductController(IProductRepository productRepository,
     }
     private static ProductFormViewModel ToForm(Product product) => new()
     {
-        Id = product.Id, Name = product.Name, Price = product.Price,
+        Id = product.Id, Name = product.Name, Price = product.Price, Stock = product.Stock,
         Description = product.Description, CategoryId = product.CategoryId,
         ImageUrl = product.ImageUrl, ExistingImages = product.Images.ToList(),
         RowVersion = product.RowVersion

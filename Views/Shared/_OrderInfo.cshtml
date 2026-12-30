@@ -1,0 +1,14 @@
+@model Order
+<dl class="contact-list order-info">
+    <div><dt>@Html.DisplayNameFor(m => m.Status)</dt><dd><span class="badge @Model.Status.ToBadge()">@Model.Status.ToLabel()</span></dd></div>
+    <div><dt>@Html.DisplayNameFor(m => m.PaymentMethod)</dt><dd>@Model.PaymentMethod.ToLabel()
+        @if (Model.NeedsRefund) { <span class="badge bg-danger">Cần hoàn @Model.PaidAmount.ToVnd()</span> }
+        else if (Model.PaidAt is not null) { <span class="badge bg-success">Đã thanh toán @Model.PaidAt.Value.ToVietnamTime().ToString("dd/MM/yyyy HH:mm")</span> }
+        else if (Model.AwaitingPayment) { <span class="badge bg-warning text-dark">@(Model.PaidAmount > 0 ? $"Mới nhận {Model.PaidAmount.ToVnd()}" : "Chưa thanh toán")</span> }
+    </dd></div>
+    <div><dt>@Html.DisplayNameFor(m => m.OrderDate)</dt><dd>@Model.OrderDate.ToVietnamTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+    <div><dt>@Html.DisplayNameFor(m => m.CustomerName)</dt><dd>@Model.CustomerName</dd></div>
+    <div><dt>@Html.DisplayNameFor(m => m.PhoneNumber)</dt><dd>@Model.PhoneNumber</dd></div>
+    <div><dt>@Html.DisplayNameFor(m => m.ShippingAddress)</dt><dd>@Model.ShippingAddress</dd></div>
+    @if (!string.IsNullOrWhiteSpace(Model.Notes)) { <div><dt>@Html.DisplayNameFor(m => m.Notes)</dt><dd>@Model.Notes</dd></div> }
+</dl>

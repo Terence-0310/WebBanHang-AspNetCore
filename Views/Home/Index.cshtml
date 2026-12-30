@@ -2,48 +2,123 @@
 @{
     ViewData["Title"] = "Trang chủ";
     var isSearch = !string.IsNullOrWhiteSpace(Model.Keyword);
-    var heading = ViewBag.CategoryName is string name ? name : isSearch ? "Kết quả tìm kiếm" : "Tất cả sản phẩm";
-    // Banner chỉ hiện ở trang đầu khi chưa lọc hay tìm kiếm
-    var showHero = !isSearch && Model.CategoryId is null && Model.CurrentPage == 1;
-    var heroProducts = Model.Products.Where(p => p.ImageUrl is not null).Take(3).ToList();
+    var heading = isSearch ? "Kết quả tìm kiếm" : ViewBag.CategoryName is string name ? name : "Tất cả sản phẩm";
+    var isFiltered = isSearch || Model.CategoryId is not null || Model.Price is not null;
+    var offer = ViewBag.Offer as CouponOffer;
+    var newest = Model.Products.FirstOrDefault();
+    var slides = Model.Showcase.Where(c => c.Featured is not null).OrderByDescending(c => c.Featured!.Id).ToList();   // sản phẩm mới đứng trước
 }
-@if (showHero)
+@if (slides.Count > 0)
 {
-    <section class="hero">
-        <div class="hero-text">
-            <h1>Laptop, điện&nbsp;thoại và phụ&nbsp;kiện</h1>
-            <a href="#products" class="btn btn-primary">Xem sản phẩm</a>
+    @* Banner: mỗi danh mục một sản phẩm nổi bật, lấy từ CSDL *@
+    <div class="home-top">
+    <section id="hero" class="hero carousel slide carousel-fade" aria-label="Sản phẩm nổi bật">
+        <div class="carousel-inner">
+            @for (var i = 0; i < slides.Count; i++)
+            {
+                var item = slides[i].Featured!;
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <div class="hero-text">
+                        <p class="hero-category">@slides[i].Name</p>
+                        @if (i == 0) { <h1>@item.Name</h1> } else { <h2>@item.Name</h2> }
+                        <p class="hero-description">@item.Description</p>
+                        <p class="hero-price">@item.Price.ToVnd()</p>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-light btn-lg">Xem sản phẩm <partial name="_Icon" model="@("arrow")" /></a>
+                    </div>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="hero-photo" tabindex="-1" aria-hidden="true"><img src="@item.ImageUrl" alt="" /></a>
+                </div>
+            }
         </div>
-        @if (heroProducts.Count == 3)
+        @if (slides.Count > 1)
         {
-            <div class="hero-photos">
-                @foreach (var item in heroProducts)
+            <div class="hero-nav">
+                @for (var i = 0; i < slides.Count; i++)
                 {
-                    <a asp-action="Details" asp-route-id="@item.Id"><img src="@item.ImageUrl" alt="@item.Name" /></a>
+                    <button type="button" data-bs-target="#hero" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Xem @slides[i].Featured!.Name"></button>
                 }
             </div>
+            <div class="hero-arrows">
+                <button type="button" data-bs-target="#hero" data-bs-slide="prev" aria-label="Sản phẩm trước"><partial name="_Icon" model="@("arrow")" /></button>
+                <button type="button" data-bs-target="#hero" data-bs-slide="next" aria-label="Sản phẩm sau"><partial name="_Icon" model="@("arrow")" /></button>
+            </div>
+        }
+    </section>
+    <div class="home-side">
+        @if (offer is not null)
+        {
+            <a asp-controller="Coupon" asp-action="Index" class="voucher">
+                <span>@(offer.Coupon.UserId is not null ? "Quà tặng riêng bạn" : offer.Coupon.FirstOrderOnly ? "Chào bạn mới" : "Ưu đãi hôm nay")</span>
+                <strong>@offer.Coupon.Describe()</strong>
+                <small>@offer.Coupon.DescribeConditions()</small>
+                <code>@offer.Coupon.Code</code>
+            </a>
+        }
+        @if (newest is not null)
+        {
+            <a asp-action="Details" asp-route-id="@newest.Id" class="new-tile">
+                <img src="@(newest.ImageUrl ?? "/images/no-image.png")" alt="" />
+                <span>Hàng mới về<strong>@newest.Name</strong>@newest.Price.ToVnd()</span>
+            </a>
+        }
+    </div>
+    </div>
+    <ul class="service-strip">
+        <li><partial name="_Icon" model="@("cash")" /><span><strong>Trả tiền khi nhận</strong>Hoặc thanh toán trực tuyến</span></li>
+        <li><partial name="_Icon" model="@("return")" /><span><strong>Hủy đơn dễ dàng</strong>Khi đơn chưa được xác nhận</span></li>
+        <li><partial name="_Icon" model="@("tag")" /><span><strong>Tặng mã giảm giá</strong>Sau mỗi đơn hoàn thành</span></li>
+    </ul>
+    <section class="category-tiles" aria-label="Danh mục">
+        @foreach (var category in Model.Showcase)
+        {
+            <a asp-action="Index" asp-route-categoryId="@category.Id" class="category-tile" data-reveal>
+                <img src="@(category.ImageUrl ?? "/images/no-image.png")" alt="" />
+                <span><strong>@category.Name</strong>@category.ProductCount sản phẩm</span>
+                <partial name="_Icon" model="@("arrow")" />
+            </a>
         }
     </section>
 }
 <div class="list-heading" id="products">
-    <h2>@heading</h2>
-    @if (isSearch)
-    {
-        <span>@Model.TotalItems sản phẩm cho “@Model.Keyword”</span>
-    }
+    @if (slides.Count > 0) { <h2>@heading</h2> } else { <h1 class="h2">@heading</h1> }
+    <span>@Model.TotalItems sản phẩm@(isSearch ? $" cho “{Model.Keyword}”" : "")</span>
 </div>
+@* Thanh lọc gửi bằng GET nên URL có thể lưu lại hoặc chia sẻ *@
+<form asp-action="Index" method="get" class="filter-bar" data-auto-submit>
+    @if (isSearch) { <input type="hidden" name="keyword" value="@Model.Keyword" /> }
+    @if (Model.CategoryId is not null) { <input type="hidden" name="categoryId" value="@Model.CategoryId" /> }
+    <div class="price-chips" role="group" aria-label="Khoảng giá">
+        <a asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-categoryId="@Model.CategoryId" asp-route-sort="@Model.Sort" asp-fragment="products"
+           class="chip @(Model.Price is null ? "active" : "")">Mọi mức giá</a>
+        @foreach (var range in ProductListViewModel.PriceRanges)
+        {
+            <a asp-action="Index" asp-route-keyword="@Model.Keyword" asp-route-categoryId="@Model.CategoryId" asp-route-sort="@Model.Sort" asp-route-price="@range.Key" asp-fragment="products"
+               class="chip @(Model.Price == range.Key ? "active" : "")">@range.Label</a>
+        }
+    </div>
+    @if (Model.Price is not null) { <input type="hidden" name="price" value="@Model.Price" /> }
+    <label class="sort-box">Sắp xếp
+        <select name="sort" class="form-select">
+            @foreach (var option in ProductListViewModel.SortOptions)
+            {
+                <option value="@option.Key" selected="@((Model.Sort ?? "newest") == option.Key)">@option.Label</option>
+            }
+        </select>
+    </label>
+    <noscript><button type="submit" class="btn btn-outline-primary">Áp dụng</button></noscript>
+</form>
 @if (!Model.Products.Any())
 {
     <div class="empty-state">
-        <p>Không có sản phẩm phù hợp. Hãy thử từ khóa ngắn hơn hoặc chọn danh mục khác.</p>
-        <a asp-action="Index" asp-route-categoryId="" asp-route-keyword="" class="btn btn-outline-primary">Xem tất cả sản phẩm</a>
+        <partial name="_Icon" model="@("search")" />
+        <p>Không có sản phẩm phù hợp. Hãy thử từ khóa ngắn hơn hoặc chọn mức giá khác.</p>
+        <a asp-action="Index" asp-route-categoryId="" asp-route-keyword="" class="btn btn-primary">Xem tất cả sản phẩm</a>
     </div>
 }
 @* Lưới sản phẩm: 2 cột (điện thoại), 3 cột (tablet), 4 cột (máy tính) *@
 <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4 mb-4">
     @foreach (var item in Model.Products)
     {
-        <div class="col"><partial name="_ProductCard" model="item" /></div>
+        <div class="col" data-reveal><partial name="_ProductCard" model="item" /></div>
     }
 </div>
 <partial name="_Pagination" model="Model" />

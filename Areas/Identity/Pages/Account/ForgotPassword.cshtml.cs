@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using WebBanHang.Helpers;
 using WebBanHang.Models;
 
 namespace WebBanHang.Areas.Identity.Pages.Account
@@ -21,11 +22,13 @@ namespace WebBanHang.Areas.Identity.Pages.Account
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailSender _emailSender;
+        private readonly ILogger<ForgotPasswordModel> _logger;
 
-        public ForgotPasswordModel(UserManager<ApplicationUser> userManager, IEmailSender emailSender)
+        public ForgotPasswordModel(UserManager<ApplicationUser> userManager, IEmailSender emailSender, ILogger<ForgotPasswordModel> logger)
         {
             _userManager = userManager;
             _emailSender = emailSender;
+            _logger = logger;
         }
 
         [BindProperty]
@@ -66,10 +69,17 @@ namespace WebBanHang.Areas.Identity.Pages.Account
                     throw new InvalidOperationException("Users must have an email.");
                 }
 
-                await _emailSender.SendEmailAsync(
-                    storedEmail,
-                    "Đặt lại mật khẩu Nova Store",
-                    $"Bạn vừa yêu cầu đặt lại mật khẩu. <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>Bấm vào đây</a> để đặt mật khẩu mới.");
+                try
+                {
+                    await _emailSender.SendEmailAsync(storedEmail, "Đặt lại mật khẩu Nova Store",
+                        EmailTemplate.Build("Đặt lại mật khẩu", "Bạn vừa yêu cầu đặt lại mật khẩu. Bấm nút dưới đây để đặt mật khẩu mới.", "Đặt mật khẩu mới", callbackUrl));
+                }
+                catch (Exception e)
+                {
+                    _logger.LogError(e, "Không gửi được email");
+                    ModelState.AddModelError(string.Empty, "Chưa gửi được email. Vui lòng thử lại sau ít phút.");
+                    return Page();
+                }
 
                 return RedirectToPage("./ForgotPasswordConfirmation");
             }

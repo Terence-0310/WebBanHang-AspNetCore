@@ -1,0 +1,17 @@
+@model int
+@{
+    ViewData["Wide"] = true;
+    var (title, message) = Model switch
+    {
+        404 => ("Không tìm thấy trang", "Đường dẫn không đúng, hoặc sản phẩm này đã ngừng bán."),
+        400 => ("Yêu cầu không hợp lệ", "Phiên làm việc có thể đã hết hạn. Hãy tải lại trang rồi thử lại."),
+        _ => ("Không thực hiện được yêu cầu", "Vui lòng thử lại sau ít phút.")
+    };
+    ViewData["Title"] = title;
+}
+<div class="status-page">
+    <p class="status-code" aria-hidden="true">@Model</p>
+    <h1>@title</h1>
+    <p>@message</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">Về trang chủ</a>
+</div>

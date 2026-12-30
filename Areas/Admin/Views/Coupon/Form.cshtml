@@ -1,0 +1,66 @@
+@model CouponFormViewModel
+@{ ViewData["Title"] = Model.Id == 0 ? "Thêm mã giảm giá" : "Cập nhật mã giảm giá"; }
+<h2>@ViewData["Title"]</h2>
+<form method="post" class="edit-form">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DiscountType" class="form-label"></label>
+        <select asp-for="DiscountType" asp-items="Html.GetEnumSelectList<DiscountType>()" class="form-select"></select>
+        <span asp-validation-for="DiscountType" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Value" class="form-label"></label>
+        <input asp-for="Value" class="form-control" asp-format="{0:0.##}" inputmode="decimal" />
+        <span asp-validation-for="Value" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="MaxDiscount" class="form-label"></label>
+        <input asp-for="MaxDiscount" class="form-control" asp-format="{0:0.##}" inputmode="decimal" />
+        <span asp-validation-for="MaxDiscount" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="MinOrderTotal" class="form-label"></label>
+        <input asp-for="MinOrderTotal" class="form-control" asp-format="{0:0.##}" inputmode="decimal" />
+        <span asp-validation-for="MinOrderTotal" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" class="form-control" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" class="form-control" />
+        <span asp-validation-for="EndDate" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="UsageLimit" class="form-label"></label>
+        <input asp-for="UsageLimit" class="form-control" />
+        <span asp-validation-for="UsageLimit" class="text-danger"></span>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="FirstOrderOnly" class="form-check-input" />
+        <label asp-for="FirstOrderOnly" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="OncePerUser" class="form-check-input" />
+        <label asp-for="OncePerUser" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsPublic" class="form-check-input" />
+        <label asp-for="IsPublic" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="IsActive" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label"></label>
+    </div>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

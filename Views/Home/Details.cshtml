@@ -1,5 +1,12 @@
 @model Product
-@{ ViewData["Title"] = Model.Name; }
+@inject WebBanHang.Services.SePayOptions Bank
+@inject WebBanHang.Services.VnPayOptions VnPay
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["Wide"] = true;
+    ViewData["Description"] = $"{Model.Name}, giá {Model.Price.ToVnd()}. {Model.Description}";
+    var related = ViewBag.Related as List<Product> ?? [];
+}
 <nav aria-label="Đường dẫn">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-action="Index">Trang chủ</a></li>
@@ -9,17 +16,43 @@
 </nav>
 <div class="row g-4 g-lg-5">
     <div class="col-lg-7"><partial name="_ProductGallery" model="Model" /></div>
-    <div class="col-lg-5 product-info">
+    <div class="col-lg-5 product-info"><div>
         <h1>@Model.Name</h1>
         <p class="product-price"><price value="@Model.Price"></price></p>
+        @if (Model.Stock == 0) { <p class="product-stock out">Tạm hết hàng</p> }
+        else if (Model.Stock <= SD.LowStock) { <p class="product-stock low">Chỉ còn @Model.Stock sản phẩm</p> }
+        else { <p class="product-stock">Còn @Model.Stock sản phẩm</p> }
         @if (!string.IsNullOrWhiteSpace(Model.Description))
         {
             <h2>Mô tả</h2>
             <p class="product-description">@Model.Description</p>
         }
-        <div class="product-actions">
-            <button type="button" class="btn btn-primary btn-lg" disabled>Thêm vào giỏ</button>
-            <a asp-action="Index" class="btn btn-outline-primary btn-lg">Tiếp tục mua sắm</a>
-        </div>
-    </div>
+        @if (Model.Stock > 0)
+        {
+            <form asp-controller="ShoppingCart" asp-action="AddToCart" method="post" class="buy-form" data-cart-add>
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <partial name="_QuantityInput" model="new CartItem { ProductId = Model.Id, Name = Model.Name, Quantity = 1, Stock = Model.Stock }" />
+                <div class="buy-buttons">
+                    <button type="submit" class="btn btn-outline-primary btn-lg">Thêm vào giỏ</button>
+                    <button type="submit" name="buyNow" value="true" class="btn btn-primary btn-lg">Mua ngay</button>
+                </div>
+            </form>
+        }
+        <ul class="perks">
+            <li><partial name="_Icon" model="@("cash")" />Thanh toán khi nhận hàng@(Bank.IsEnabled ? ", chuyển khoản QR" : "")@(VnPay.IsEnabled ? ", VNPay" : "")</li>
+            <li><partial name="_Icon" model="@("return")" />Tự hủy được đơn khi chưa thanh toán và cửa hàng chưa xác nhận</li>
+        </ul>
+    </div></div>
 </div>
+@if (related.Count > 0)
+{
+    <section class="related">
+        <div class="list-heading"><h2>Sản phẩm cùng danh mục</h2><a asp-action="Index" asp-route-categoryId="@Model.CategoryId">Xem tất cả</a></div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
+            @foreach (var item in related)
+            {
+                <div class="col" data-reveal><partial name="_ProductCard" model="item" /></div>
+            }
+        </div>
+    </section>
+}

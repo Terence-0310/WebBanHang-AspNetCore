@@ -12,6 +12,14 @@
 }
 else
 {
+    if (TempData["EmailFailed"] is not null)
+    {
+        <div class="alert alert-warning" role="alert">Tài khoản đã được tạo nhưng chưa gửi được email. Bấm "Gửi lại email" để thử lại.</div>
+    }
+    else
+    {
     <p>Đã gửi email xác nhận đến <strong>@Model.Email</strong>. Vui lòng kiểm tra hộp thư (kể cả thư rác) để kích hoạt tài khoản.</p>
+    }
     <a asp-page="./Login" class="btn btn-lg btn-primary w-100">Đến trang đăng nhập</a>
+    <p class="auth-note">Chưa nhận được? <a asp-page="./ResendEmailConfirmation">Gửi lại email</a></p>
 }

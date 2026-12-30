@@ -1,0 +1,25 @@
+@model Order
+@* Các dòng sản phẩm của đơn hàng, dùng chung cho trang khách hàng và trang quản trị *@
+<div class="table-responsive">
+    <table class="table align-middle cart-table">
+        <thead class="table-light"><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">Số lượng</th><th class="text-end">Thành tiền</th></tr></thead>
+        <tbody>
+        @foreach (var line in Model.OrderDetails)
+        {
+            <tr>
+                <td class="cart-name">@line.ProductName</td>
+                <td class="text-end text-nowrap cart-unit">@line.Price.ToVnd()</td>
+                <td class="text-end cart-count-cell">@line.Quantity</td>
+                <td class="text-end text-nowrap">@line.Total.ToVnd()</td>
+            </tr>
+        }
+        </tbody>
+        <tfoot>
+        @if (Model.CouponCode is not null)
+        {
+            <tr><td colspan="3" class="text-end">Tạm tính</td><td class="text-end text-nowrap">@Model.Subtotal.ToVnd()</td></tr>
+            <tr><td colspan="3" class="text-end">Mã @Model.CouponCode</td><td class="text-end text-nowrap">-@Model.Discount.ToVnd()</td></tr>
+        }
+        <tr><th colspan="3" class="text-end">Tổng cộng</th><td class="text-end text-nowrap"><price value="@Model.TotalPrice"></price></td></tr></tfoot>
+    </table>
+</div>

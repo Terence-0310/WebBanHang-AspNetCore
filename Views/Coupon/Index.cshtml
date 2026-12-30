@@ -1,0 +1,36 @@
+@model List<CouponOffer>
+@{
+    ViewData["Title"] = "Mã giảm giá";
+    ViewData["Wide"] = true;
+}
+<h1 class="page-title">Mã giảm giá</h1>
+<p>Mỗi đơn hàng hoàn thành, bạn được tặng một mã @Coupon.RewardDescription cho lần mua sau.</p>
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <partial name="_Icon" model="@("tag")" />
+        <p>Hiện chưa có mã giảm giá nào dành cho bạn.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Xem sản phẩm</a>
+    </div>
+}
+<div class="coupon-list">
+    @foreach (var offer in Model)
+    {
+        <form asp-controller="ShoppingCart" asp-action="ApplyCoupon" method="post" class="coupon-offer">
+            <input type="hidden" name="code" value="@offer.Coupon.Code" />
+            <span>
+                <strong>@offer.Coupon.Code</strong>@offer.Coupon.Describe()
+                @if (offer.Coupon.UserId is not null) { <em class="badge bg-success">Tặng riêng bạn</em> }
+                <small>@offer.Coupon.DescribeConditions()</small>
+            </span>
+            @if (offer.Note is null)
+            {
+                <button type="submit" class="btn btn-sm btn-primary">Dùng ngay</button>
+            }
+            else
+            {
+                <a class="btn btn-sm btn-outline-primary" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Index", "Coupon")">Đăng nhập để dùng</a>
+            }
+        </form>
+    }
+</div>

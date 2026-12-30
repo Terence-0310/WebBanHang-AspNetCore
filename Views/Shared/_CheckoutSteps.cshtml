@@ -1,0 +1,9 @@
+@model int
+@* Tiến trình mua hàng: 1 giỏ hàng, 2 thông tin giao hàng, 3 hoàn tất *@
+@{ string[] steps = ["Giỏ hàng", "Thông tin giao hàng", "Hoàn tất"]; }
+<ol class="steps" aria-label="Các bước mua hàng">
+    @for (var i = 1; i <= steps.Length; i++)
+    {
+        <li class="@(i < Model ? "done" : i == Model ? "current" : "")" aria-current="@(i == Model ? "step" : null)"><span>@i</span>@steps[i - 1]</li>
+    }
+</ol>

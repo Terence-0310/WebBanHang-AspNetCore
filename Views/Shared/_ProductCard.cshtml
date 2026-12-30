@@ -4,20 +4,28 @@
     var second = Model.Images.FirstOrDefault()?.Url;   // ảnh thứ hai hiện khi rê chuột
 }
 @* Thẻ sản phẩm dùng Bootstrap Card; h-100 giúp các thẻ cùng hàng cao bằng nhau *@
-<div class="card h-100 product-card">
+<div class="card h-100 product-card @(Model.Stock == 0 ? "sold-out" : "")">
     <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="media">
         <img src="@cover" alt="@Model.Name" />
         @if (second is not null)
         {
             <img src="@second" alt="" loading="lazy" class="media-second" />
         }
+        @if (Model.Stock == 0) { <span class="stock-badge">Hết hàng</span> }
+        else if (Model.Stock <= SD.LowStock) { <span class="stock-badge low">Chỉ còn @Model.Stock</span> }
     </a>
     <div class="card-body">
+        @if (Model.Category is not null) { <span class="card-category">@Model.Category.Name</span> }
         <h3 class="card-title"><a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></h3>
-        <p class="card-price"><price value="@Model.Price"></price></p>
-        <div class="card-actions">
-            <a asp-area="" asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Chi tiết</a>
-            <button type="button" class="btn btn-sm btn-primary" disabled>Thêm vào giỏ</button>
+        <div class="card-buy">
+            <p class="card-price"><price value="@Model.Price"></price></p>
+            @if (Model.Stock > 0)
+            {
+                <form asp-area="" asp-controller="ShoppingCart" asp-action="AddToCart" method="post" data-cart-add>
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-primary add-btn" aria-label="Thêm @Model.Name vào giỏ" title="Thêm vào giỏ"><partial name="_Icon" model="@("cart-add")" /></button>
+                </form>
+            }
         </div>
     </div>
 </div>

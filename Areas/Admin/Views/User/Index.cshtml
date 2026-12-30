@@ -39,7 +39,7 @@
                     }
                     else if (!user.IsCurrentUser)
                     {
-                        <form asp-action="Lock" asp-route-id="@user.Id" method="post" class="d-inline" onsubmit="return confirm('Khóa tài khoản @user.Email?');">
+                        <form asp-action="Lock" asp-route-id="@user.Id" method="post" class="d-inline" data-confirm="Khóa tài khoản @user.Email?">
                             <button type="submit" class="btn btn-sm btn-outline-danger">Khóa</button>
                         </form>
                     }

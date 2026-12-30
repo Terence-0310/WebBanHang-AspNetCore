@@ -1,2 +1,5 @@
+@model ErrorViewModel
 @{ ViewData["Title"] = "Lỗi"; }
-<h2>Có lỗi xảy ra</h2><p>Vui lòng thử lại.</p><a asp-action="Index" class="btn btn-secondary">Trang chủ</a>
+<h2>Có lỗi xảy ra</h2><p>Vui lòng thử lại.</p>
+@if (!string.IsNullOrEmpty(Model.RequestId)) { <p class="text-muted small">Mã yêu cầu: <code>@Model.RequestId</code></p> }
+<a asp-action="Index" class="btn btn-secondary">Trang chủ</a>

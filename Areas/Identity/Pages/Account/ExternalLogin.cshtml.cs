@@ -168,8 +168,16 @@ namespace WebBanHang.Areas.Identity.Pages.Account
                             values: new { area = "Identity", userId = userId, code = code },
                             protocol: Request.Scheme);
 
-                        await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản Nova Store",
-                            $"Vui lòng xác nhận tài khoản bằng cách <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>bấm vào đây</a>.");
+                        try
+                        {
+                            await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản Nova Store",
+                                EmailTemplate.Build("Xác nhận tài khoản", "Bấm nút dưới đây để kích hoạt tài khoản rồi đăng nhập.", "Kích hoạt tài khoản", callbackUrl));
+                        }
+                        catch (Exception e)
+                        {
+                            _logger.LogError(e, "Không gửi được email xác nhận");
+                            TempData["EmailFailed"] = true;
+                        }
 
                         // If account confirmation is required, we need to show the link if we don't have a real email sender
                         if (_userManager.Options.SignIn.RequireConfirmedAccount)

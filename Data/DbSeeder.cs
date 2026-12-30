@@ -8,6 +8,9 @@ public static class DbSeeder
     public static async Task SeedAsync(IServiceProvider services, IConfiguration config, IHostEnvironment env)
     {
         using var scope = services.CreateScope();
+        // Tự tạo/cập nhật CSDL theo Migration để bấm Run trong Visual Studio là chạy được ngay
+        if (env.IsDevelopment())
+            await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         // 1. Tạo các vai trò nếu chưa có
@@ -19,7 +22,9 @@ public static class DbSeeder
         // 2. Tài khoản và dữ liệu mẫu: chỉ tạo ở môi trường phát triển,
         //    mật khẩu đọc từ cấu hình bí mật (User Secrets), không ghi trong mã nguồn
         if (!env.IsDevelopment()) return;
-        await SeedSampleProductsAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await SeedSampleProductsAsync(context);
+        await SeedSampleCouponsAsync(context);
         var adminEmail = config["Seed:AdminEmail"] ?? "admin@webbanhang.com";
         var adminPassword = config["Seed:AdminPassword"];
         if (string.IsNullOrWhiteSpace(adminPassword)) return;
@@ -37,6 +42,18 @@ public static class DbSeeder
                 await userManager.AddToRoleAsync(admin, SD.Role_Admin);
         }
     }
+    private static async Task SeedSampleCouponsAsync(ApplicationDbContext context)
+    {
+        if (await context.Coupons.AnyAsync()) return;
+        context.Coupons.AddRange(
+            new Coupon { Code = "CHAOBAN", DiscountType = DiscountType.Percent, Value = 15, MaxDiscount = 1_000_000, FirstOrderOnly = true },
+            new Coupon { Code = "NAMMOI2027", DiscountType = DiscountType.Percent, Value = 12, MaxDiscount = 800_000, MinOrderTotal = 3_000_000,
+                StartDate = new DateTime(2026, 12, 30), EndDate = new DateTime(2027, 1, 31), UsageLimit = 200, OncePerUser = true },
+            new Coupon { Code = "NOVA1TR", DiscountType = DiscountType.Amount, Value = 1_000_000, MinOrderTotal = 20_000_000, UsageLimit = 50, OncePerUser = true },
+            new Coupon { Code = "GIAM10", DiscountType = DiscountType.Percent, Value = 10, MaxDiscount = 500_000, OncePerUser = true },
+            new Coupon { Code = "GIAM200K", DiscountType = DiscountType.Amount, Value = 200_000, MinOrderTotal = 5_000_000, UsageLimit = 100 });
+        await context.SaveChangesAsync();
+    }
     // Vài sản phẩm mẫu để trang chủ không trống
     private static async Task SeedSampleProductsAsync(ApplicationDbContext context)
     {
@@ -44,7 +61,7 @@ public static class DbSeeder
         // Ảnh mẫu có sẵn trong wwwroot/images/seed: ảnh đầu là ảnh đại diện, còn lại lưu vào ProductImages
         static Product Sample(int categoryId, string name, decimal price, string description, params string[] images) => new()
         {
-            CategoryId = categoryId, Name = name, Price = price, Description = description,
+            CategoryId = categoryId, Name = name, Price = price, Stock = 20, Description = description,
             ImageUrl = $"/images/seed/{images[0]}",
             Images = images.Skip(1).Select(i => new ProductImage { Url = $"/images/seed/{i}" }).ToList()
         };

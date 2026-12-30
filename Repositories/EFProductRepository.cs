@@ -15,6 +15,8 @@ public class EFProductRepository(ApplicationDbContext context) : IProductReposit
             .Include(p => p.Category)
             .Include(p => p.Images)
             .FirstOrDefaultAsync(p => p.Id == id);
+    public async Task<List<Product>> GetByIdsAsync(IEnumerable<int> ids)
+        => await context.Products.AsNoTracking().Where(p => ids.Contains(p.Id)).ToListAsync();
     public async Task AddAsync(Product product)
     {
         context.Products.Add(product);
@@ -70,17 +72,31 @@ public class EFProductRepository(ApplicationDbContext context) : IProductReposit
     public async Task<IEnumerable<Product>> SearchAsync(string? keyword, int? categoryId)
         => await Filter(keyword, categoryId).AsNoTracking().OrderBy(p => p.Name).ToListAsync();
     public async Task<(IEnumerable<Product> Items, int TotalItems)> SearchPagedAsync(
-        string? keyword, int? categoryId, int page, int pageSize)
+        string? keyword, int? categoryId, int page, int pageSize, string? sort = null, string? price = null)
     {
         var query = Filter(keyword, categoryId);
+        if (ProductListViewModel.FindPriceRange(price) is { } range)
+            query = query.Where(p => p.Price >= range.Min && (range.Max == null || p.Price < range.Max));
         var total = await query.CountAsync();
-        var items = await query.Include(p => p.Images).AsNoTracking()   // kèm ảnh phụ cho thẻ sản phẩm
-            .OrderBy(p => p.Name).ThenBy(p => p.Id)
+        // Luôn xếp thêm theo Id để thứ tự cố định, không bị lặp sản phẩm giữa các trang
+        var sorted = sort switch
+        {
+            "newest" => query.OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id),
+            "price-asc" => query.OrderBy(p => p.Price).ThenBy(p => p.Id),
+            "price-desc" => query.OrderByDescending(p => p.Price).ThenBy(p => p.Id),
+            _ => query.OrderBy(p => p.Name).ThenBy(p => p.Id)
+        };
+        var items = await sorted.Include(p => p.Images).AsNoTracking()   // kèm ảnh phụ cho thẻ sản phẩm
             .Skip((Math.Max(page, 1) - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
         return (items, total);
     }
+    public async Task<List<Product>> GetRelatedAsync(Product product, int count)
+        => await context.Products.Include(p => p.Images).AsNoTracking()
+            .Where(p => p.CategoryId == product.CategoryId && p.Id != product.Id)
+            .OrderByDescending(p => p.Stock > 0).ThenByDescending(p => p.Id)   // ưu tiên sản phẩm còn hàng
+            .Take(count).ToListAsync();
     // Truy vấn IQueryable: chỉ khi gọi ToListAsync/CountAsync mới sinh câu lệnh SQL
     private IQueryable<Product> Filter(string? keyword, int? categoryId)
     {

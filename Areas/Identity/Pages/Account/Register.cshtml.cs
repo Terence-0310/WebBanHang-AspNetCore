@@ -112,8 +112,17 @@ namespace WebBanHang.Areas.Identity.Pages.Account
                         values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
                         protocol: Request.Scheme);
 
-                    await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản Nova Store",
-                        $"Chào {HtmlEncoder.Default.Encode(user.FullName)},<br/>Vui lòng xác nhận tài khoản bằng cách <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>bấm vào đây</a>.");
+                    try
+                    {
+                        await _emailSender.SendEmailAsync(Input.Email, "Xác nhận tài khoản Nova Store",
+                            EmailTemplate.Build($"Chào {user.FullName}", "Tài khoản của bạn đã được tạo. Bấm nút dưới đây để kích hoạt rồi đăng nhập.", "Kích hoạt tài khoản", callbackUrl));
+                    }
+                    catch (Exception e)
+                    {
+                        // Tài khoản đã tạo xong nên không báo lỗi trang; khách bấm gửi lại ở trang sau
+                        _logger.LogError(e, "Không gửi được email xác nhận");
+                        TempData["EmailFailed"] = true;
+                    }
 
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)
                     {

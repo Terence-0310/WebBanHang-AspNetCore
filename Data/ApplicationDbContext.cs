@@ -7,6 +7,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
+    public DbSet<Coupon> Coupons => Set<Coupon>();
+    public DbSet<UserCart> UserCarts => Set<UserCart>();
+    public DbSet<UserCartItem> UserCartItems => Set<UserCartItem>();
+    public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // Bắt buộc: để Identity cấu hình các bảng AspNetUsers, AspNetRoles, ...
@@ -21,6 +27,27 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
         // Ảnh phụ của sản phẩm đã xóa cũng bị ẩn theo (tránh cảnh báo quan hệ bắt buộc có filter)
         modelBuilder.Entity<ProductImage>().HasQueryFilter(i => !i.Product!.IsDeleted);
+        // Giữ lại đơn hàng khi tài khoản hoặc mã giảm giá bị xóa: khóa ngoại chuyển thành NULL
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.User).WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.SetNull);
+        // Không cho xóa hẳn sản phẩm đã có trong đơn hàng, để không mất lịch sử giao dịch
+        modelBuilder.Entity<OrderDetail>()
+            .HasOne(d => d.Product).WithMany().HasForeignKey(d => d.ProductId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.Coupon).WithMany().HasForeignKey(o => o.CouponId).OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<Order>().HasIndex(o => o.PaymentCode).IsUnique();
+        modelBuilder.Entity<PaymentTransaction>().HasIndex(t => t.TransactionId).IsUnique();
+        modelBuilder.Entity<Coupon>().HasIndex(c => c.Code).IsUnique();
+        modelBuilder.Entity<Coupon>().HasIndex(c => c.RewardForOrderId).IsUnique();
+        modelBuilder.Entity<Coupon>().HasIndex(c => c.UserId);
+        modelBuilder.Entity<Coupon>().Property(c => c.IsPublic).HasDefaultValue(true).HasSentinel(true);   // mã đã có trước đó vẫn hiện
+        // Mỗi tài khoản một giỏ; mỗi sản phẩm chỉ một dòng trong giỏ. Xóa tài khoản thì giỏ xóa theo.
+        modelBuilder.Entity<UserCart>()
+            .HasOne(c => c.User).WithOne().HasForeignKey<UserCart>(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<UserCart>()
+            .HasMany(c => c.Items).WithOne().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<UserCartItem>().HasIndex(i => new { i.UserId, i.ProductId }).IsUnique();
+        modelBuilder.Entity<UserCartItem>().HasQueryFilter(i => !i.Product!.IsDeleted);
         // Dữ liệu mẫu cho bảng Categories
         var seedTime = new DateTime(2026, 1, 1);
         modelBuilder.Entity<Category>().HasData(

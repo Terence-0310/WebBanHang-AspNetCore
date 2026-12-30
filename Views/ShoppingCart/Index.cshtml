@@ -1,0 +1,71 @@
+@model ShoppingCart
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    ViewData["Wide"] = true;
+    ViewData["MinQuantity"] = 0;
+    var changes = ViewBag.Changes as List<string> ?? [];
+}
+@* site.js gửi các form có data-cart-form ngầm rồi thay nội dung khối #cart; không có JavaScript thì trang tải lại như thường *@
+<div id="cart">
+    <h1 class="page-title">Giỏ hàng</h1>
+    <partial name="_Alerts" />
+    @if (changes.Count > 0)
+    {
+        <div class="alert alert-warning" role="alert">
+            @foreach (var change in changes) { <div>@change</div> }
+        </div>
+    }
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state">
+            <partial name="_Icon" model="@("cart")" />
+            <p>Chưa có sản phẩm nào trong giỏ.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Xem sản phẩm</a>
+        </div>
+    }
+    else
+    {
+        <partial name="_CheckoutSteps" model="1" />
+        <div class="cart-layout">
+            <div class="cart-lines">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="cart-line">
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@item.ProductId" class="cart-photo" tabindex="-1" aria-hidden="true"><img src="@(item.ImageUrl ?? "/images/no-image.png")" alt="" /></a>
+                        <div class="cart-info">
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@item.ProductId">@item.Name</a>
+                            <span>@item.Price.ToVnd()</span>
+                        </div>
+                        <form asp-action="UpdateCart" method="post" data-cart-form data-auto-submit>
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <partial name="_QuantityInput" model="item" />
+                            <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Cập nhật</button></noscript>
+                        </form>
+                        <strong class="cart-total">@item.Total.ToVnd()</strong>
+                        <form asp-action="RemoveFromCart" method="post" data-cart-form data-remove>
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="icon-btn" aria-label="Xóa @item.Name khỏi giỏ"><partial name="_Icon" model="@("trash")" /></button>
+                        </form>
+                    </div>
+                }
+                <div class="cart-foot">
+                    <a asp-controller="Home" asp-action="Index" class="back-link">Tiếp tục mua sắm</a>
+                    <form asp-action="Clear" method="post" data-cart-form data-confirm="Xóa toàn bộ giỏ hàng?">
+                        <button type="submit" class="btn btn-sm btn-link text-secondary">Xóa giỏ hàng</button>
+                    </form>
+                </div>
+            </div>
+            <aside class="order-summary">
+                <h2>Tóm tắt đơn hàng</h2>
+                <partial name="_CouponForm" model="Model" />
+                <div class="summary-line"><span>Tạm tính (@Model.TotalQuantity sản phẩm)</span><span>@Model.Subtotal.ToVnd()</span></div>
+                @if (Model.CouponCode is not null)
+                {
+                    <div class="summary-line discount"><span>Mã @Model.CouponCode</span><span>-@Model.Discount.ToVnd()</span></div>
+                }
+                <div class="summary-line summary-total"><span>Tổng cộng</span><price value="@Model.TotalPrice"></price></div>
+                <a asp-action="Checkout" class="btn btn-primary btn-lg w-100">Đặt hàng</a>
+            </aside>
+        </div>
+    }
+</div>

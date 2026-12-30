@@ -1,6 +1,33 @@
+@inject WebBanHang.Repositories.ICategoryRepository CategoryRepository
 <footer class="site-footer">
-    <div class="container">
-        <span>© @DateTime.Now.Year Nova Store</span>
-        <a asp-area="" asp-controller="Home" asp-action="Contact">Liên hệ</a>
+    <div class="container footer-grid">
+        <div>
+            <a class="site-logo" asp-area="" asp-controller="Home" asp-action="Index">Nova <span>Store</span></a>
+            <p>Laptop, điện thoại và phụ kiện.</p>
+        </div>
+        <nav aria-label="Danh mục sản phẩm">
+            <h2>Sản phẩm</h2>
+            <ul>
+                @foreach (var category in await CategoryRepository.GetAllAsync())
+                {
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a></li>
+                }
+            </ul>
+        </nav>
+        <nav aria-label="Mua hàng">
+            <h2>Mua hàng</h2>
+            <ul>
+                <li><a asp-area="" asp-controller="Coupon" asp-action="Index">Mã giảm giá</a></li>
+                <li><a asp-area="" asp-controller="Order" asp-action="Index">Theo dõi đơn hàng</a></li>
+            </ul>
+        </nav>
+        <div>
+            <h2>Hỗ trợ</h2>
+            <ul>
+                <li><a href="tel:0123456789">0123 456 789</a></li>
+                <li><a href="mailto:hotro@novastore.vn">hotro@novastore.vn</a></li>
+                <li><a asp-area="" asp-controller="Home" asp-action="Contact">Liên hệ</a></li>
+            </ul>
+        </div>
     </div>
 </footer>

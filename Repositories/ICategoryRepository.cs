@@ -3,6 +3,7 @@ namespace WebBanHang.Repositories;
 public interface ICategoryRepository
 {
     Task<IEnumerable<Category>> GetAllAsync();
+    Task<List<CategoryShowcase>> GetShowcaseAsync();
     Task<Category?> GetByIdAsync(int id);
     Task AddAsync(Category category);
     Task UpdateAsync(Category category);

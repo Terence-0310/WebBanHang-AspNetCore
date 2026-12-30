@@ -1,0 +1,7 @@
+@model CartItem
+@* Ô số lượng có nút tăng/giảm; giới hạn theo tồn kho. Trang giỏ hàng đặt MinQuantity = 0 để giảm về 0 là xóa *@
+<div class="stepper" data-stepper>
+    <button type="button" data-step="-1" aria-label="Giảm số lượng">−</button>
+    <input type="number" id="qty-@Model.ProductId" name="quantity" value="@Model.Quantity" min="@(ViewData["MinQuantity"] ?? 1)" max="@Model.Stock" required inputmode="numeric" aria-label="Số lượng @Model.Name" />
+    <button type="button" data-step="1" aria-label="Tăng số lượng">+</button>
+</div>

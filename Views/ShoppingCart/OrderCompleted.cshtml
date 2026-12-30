@@ -1,0 +1,17 @@
+@model Order
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+    ViewData["Wide"] = true;
+}
+<partial name="_CheckoutSteps" model="4" />
+<div class="content-box success-box">
+    <svg class="success-check" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" /><path d="m25 41 11 11 20-23" /></svg>
+    <h1>Đặt hàng thành công</h1>
+    <p>Cửa hàng sẽ gọi số <strong>@Model.PhoneNumber</strong> để xác nhận đơn <strong>#@Model.Id</strong>.</p>
+    <p class="success-total">@(Model.PaidAt is null ? "Số tiền cần trả khi nhận hàng" : "Đã thanh toán") <price value="@Model.TotalPrice"></price></p>
+    <p class="summary-note">Khi đơn hoàn thành, bạn được tặng mã @Coupon.RewardDescription trong mục <a asp-controller="Coupon" asp-action="Index">Mã giảm giá</a>.</p>
+    <div class="success-actions">
+        <a asp-controller="Order" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary btn-lg">Xem đơn hàng</a>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary btn-lg">Tiếp tục mua sắm</a>
+    </div>
+</div>

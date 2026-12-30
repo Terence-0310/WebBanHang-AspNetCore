@@ -3,6 +3,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using WebBanHang.Data;
 using WebBanHang.Helpers;
 using WebBanHang.Middleware;
@@ -14,7 +15,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Đăng ký DbContext với SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+        // MARS (trong chuỗi kết nối) không hỗ trợ savepoint; đặt hàng luôn rollback toàn bộ nên không cần đến
+        .ConfigureWarnings(w => w.Ignore(SqlServerEventId.SavepointsDisabledBecauseOfMARS)));
 
 // ASP.NET Core Identity: quản lý người dùng và vai trò, lưu trữ bằng EF Core
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
@@ -58,6 +61,18 @@ else
     builder.Services.AddTransient<IEmailSender, LoggingEmailSender>();
 }
 
+// Thanh toán chuyển khoản: chỉ hiện khi đã đặt SePay:BankAccount
+var sePay = builder.Configuration.GetSection("SePay").Get<SePayOptions>() ?? new SePayOptions();
+builder.Services.AddSingleton(sePay);
+builder.Services.AddHttpClient<IPaymentService, PaymentService>(client => client.Timeout = TimeSpan.FromSeconds(8));
+// SePay không gọi webhook vào localhost được, nên khi có ApiKey thì chủ động hỏi SePay
+if (sePay.IsEnabled && !string.IsNullOrWhiteSpace(sePay.ApiKey))
+    builder.Services.AddHostedService<PaymentWorker>();
+
+// VNPay: chỉ hiện khi đã đặt VnPay:TmnCode và VnPay:HashSecret
+builder.Services.AddSingleton(builder.Configuration.GetSection("VnPay").Get<VnPayOptions>() ?? new VnPayOptions());
+builder.Services.AddSingleton<VnPayService>();
+
 // Phân quyền theo Policy thay vì ghi cứng tên vai trò
 builder.Services.AddAuthorization(options =>
 {
@@ -66,6 +81,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(SD.Policy_DeleteProducts, p => p.RequireRole(SD.Role_Admin));
     options.AddPolicy(SD.Policy_ManageOrders, p => p.RequireRole(SD.Role_Admin, SD.Role_Employee));
     options.AddPolicy(SD.Policy_ManageCategories, p => p.RequireRole(SD.Role_Admin));
+    options.AddPolicy(SD.Policy_ManageCoupons, p => p.RequireRole(SD.Role_Admin));
     options.AddPolicy(SD.Policy_ManageUsers, p => p.RequireRole(SD.Role_Admin));
 });
 
@@ -76,11 +92,23 @@ builder.Services.AddControllersWithViews(options =>
     messages.SetValueMustBeANumberAccessor(name => $"{name} phải là số");
     messages.SetValueMustNotBeNullAccessor(name => "Vui lòng nhập giá trị");
 });
+// Session lưu giỏ hàng của khách chưa đăng nhập: dữ liệu nằm trong bộ nhớ máy chủ, trình duyệt chỉ giữ cookie chứa mã phiên
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;      // JavaScript không đọc được cookie
+    options.Cookie.IsEssential = true;
+});
 builder.Services.AddRazorPages();   // giao diện Identity được xây dựng bằng Razor Pages
 
 builder.Services.AddScoped<IProductRepository, EFProductRepository>();
 builder.Services.AddScoped<ICategoryRepository, EFCategoryRepository>();
+builder.Services.AddScoped<ICouponRepository, EFCouponRepository>();
 builder.Services.AddScoped<IImageStorage, LocalImageStorage>();
+builder.Services.AddHttpContextAccessor();   // CartService cần biết người dùng và Session hiện tại
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
 
@@ -96,9 +124,12 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+// Lỗi không có nội dung (404, 400...) được thay bằng trang thông báo, mã trạng thái giữ nguyên
+app.UseStatusCodePagesWithReExecute("/Home/StatusPage", "?code={0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseSession();          // phải đứng trước các endpoint dùng HttpContext.Session
 app.UseAuthentication();   // xác thực: xác định người dùng là ai
 app.UseAuthorization();    // phân quyền: kiểm tra người dùng được phép làm gì
 app.MapStaticAssets();

@@ -5,6 +5,7 @@
     <div class="col-md-6">
         <h2>@Model.Name</h2><p class="fs-4"><price value="@Model.Price"></price></p>
         <p>Danh mục: <strong>@Model.Category?.Name</strong></p>
+        <p>Tồn kho: <strong>@Model.Stock</strong></p>
         <p>@Model.Description</p>
         <p class="text-muted small">Tạo lúc @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm") · Cập nhật @Model.UpdatedAt.ToString("dd/MM/yyyy HH:mm")</p>
         <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary">Sửa</a>

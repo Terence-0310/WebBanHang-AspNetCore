@@ -1,0 +1,30 @@
+@model Order
+@inject WebBanHang.Services.SePayOptions Bank
+@{
+    ViewData["Title"] = "Chuyển khoản";
+    ViewData["Wide"] = true;
+    var amount = decimal.Ceiling(Model.TotalPrice - Model.PaidAmount);
+}
+<h1 class="page-title">Thanh toán đơn #@Model.Id</h1>
+<partial name="_Alerts" />
+<div class="content-box pay-box" id="pay" data-status="@Url.Action("Status", new { id = Model.Id })" data-paid="@Model.PaidAmount.ToString("0.##")">
+    <div class="pay-qr">
+        <img src="@Bank.QrUrl(amount, Model.PaymentCode!)" alt="Mã QR chuyển khoản @amount.ToVnd(), nội dung @Model.PaymentCode" width="300" height="300" />
+        <p>Mở ứng dụng ngân hàng và quét mã</p>
+    </div>
+    <div>
+        @if (Model.PaidAmount > 0) { <p class="alert alert-warning">Đã nhận @Model.PaidAmount.ToVnd(). Vui lòng chuyển phần còn lại.</p> }
+        <h2 class="box-title">Hoặc chuyển khoản thủ công</h2>
+        <dl class="pay-info">
+            <div><dt>Ngân hàng</dt><dd>@Bank.BankCode</dd></div>
+            <div><dt>Số tài khoản</dt><dd>@Bank.BankAccount <button type="button" class="btn btn-sm btn-outline-primary" data-copy="@Bank.BankAccount">Sao chép</button></dd></div>
+            @if (Bank.AccountName != "") { <div><dt>Chủ tài khoản</dt><dd>@Bank.AccountName</dd></div> }
+            <div><dt>Số tiền</dt><dd><price value="@amount"></price> <button type="button" class="btn btn-sm btn-outline-primary" data-copy="@amount.ToString("0")">Sao chép</button></dd></div>
+            <div><dt>Nội dung</dt><dd><strong>@Model.PaymentCode</strong> <button type="button" class="btn btn-sm btn-outline-primary" data-copy="@Model.PaymentCode">Sao chép</button></dd></div>
+        </dl>
+        <p class="pay-note">Giữ nguyên nội dung chuyển khoản để đơn được ghi nhận đúng.</p>
+        <p class="pay-wait" role="status"><span></span>Đang chờ thanh toán. Trang tự chuyển khi cửa hàng nhận được tiền.</p>
+        <a asp-controller="Order" asp-action="Details" asp-route-id="@Model.Id" class="back-link">Để sau, xem đơn hàng</a>
+    </div>
+</div>
+@section Scripts { <script src="~/js/payment.js" asp-append-version="true"></script> }

@@ -1,0 +1,25 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    ViewData["Wide"] = true;
+}
+<h1 class="page-title">Đơn hàng của tôi</h1>
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        <partial name="_Icon" model="@("receipt")" />
+        <p>Bạn chưa có đơn hàng nào.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Xem sản phẩm</a>
+    </div>
+}
+<div class="order-list">
+    @foreach (var order in Model)
+    {
+        <a asp-action="Details" asp-route-id="@order.Id" class="order-card" data-reveal>
+            <span class="order-id">Đơn #@order.Id<small>@order.OrderDate.ToVietnamTime().ToString("dd/MM/yyyy HH:mm")</small></span>
+            <span class="order-names">@string.Join(", ", order.OrderDetails.Select(d => d.ProductName))<small>@order.OrderDetails.Sum(d => d.Quantity) sản phẩm</small></span>
+            <span class="badge @order.Status.ToBadge()">@order.Status.ToLabel()</span>
+            <price value="@order.TotalPrice"></price>
+        </a>
+    }
+</div>

@@ -6,6 +6,17 @@ public class EFCategoryRepository(ApplicationDbContext context) : ICategoryRepos
 {
     public async Task<IEnumerable<Category>> GetAllAsync()
         => await context.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
+    public async Task<List<CategoryShowcase>> GetShowcaseAsync()
+        => await context.Categories.AsNoTracking()
+            .Where(c => c.Products.Any())
+            .OrderBy(c => c.Id)
+            .Select(c => new CategoryShowcase
+            {
+                Id = c.Id, Name = c.Name, ProductCount = c.Products.Count(),
+                ImageUrl = c.Products.Where(p => p.ImageUrl != null).OrderBy(p => p.Id).Select(p => p.ImageUrl).FirstOrDefault(),
+                Featured = c.Products.Where(p => p.ImageUrl != null && p.Stock > 0).OrderByDescending(p => p.Price).FirstOrDefault()
+            })
+            .ToListAsync();
     public async Task<Category?> GetByIdAsync(int id)
         => await context.Categories.FindAsync(id);
     public async Task AddAsync(Category category)

@@ -1,0 +1,6 @@
+@model int
+<a class="btn header-btn cart-link" asp-area="" asp-controller="ShoppingCart" asp-action="Index" aria-label="Giỏ hàng, @Model sản phẩm">
+    <partial name="_Icon" model="@("cart")" />
+    <span class="cart-text">Giỏ hàng</span>
+    <span class="cart-count" hidden="@(Model == 0)">@Model</span>
+</a>

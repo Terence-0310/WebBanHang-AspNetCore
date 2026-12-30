@@ -3,18 +3,31 @@
 .admin-header { padding: 0 24px; }
 .admin-wrapper { display: flex; min-height: calc(100vh - 69px); }
 .admin-sidebar { width: 230px; flex-shrink: 0; background: white; border-right: 1px solid var(--line); padding: 16px 10px; }
-.admin-sidebar .nav-link { color: var(--ink); border-radius: 9px; padding: 10px 14px; margin-bottom: 4px; }
+.admin-sidebar .nav-link { display: flex; align-items: center; gap: 12px; color: var(--ink); border-radius: 13px; padding: 11px 14px; margin-bottom: 4px; }
 .admin-sidebar .nav-link:hover { background: var(--tint); }
-.admin-sidebar .nav-link.active { background: var(--accent); color: #3a2c5c; font-weight: 600; }
+.admin-sidebar .nav-link.active { background: var(--main-color); color: #fff; font-weight: 600; }
 .admin-sidebar .nav-link.disabled { color: #a59db5; }
 .admin-main { flex: 1; min-width: 0; padding: 24px; }
 .admin-main > .content-box { max-width: 1150px; }
-.stat-card { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-.stat-card .value { font-size: 34px; font-weight: 700; color: var(--main-color); font-variant-numeric: tabular-nums; }
+.stat-card { background: var(--background); border-radius: var(--radius); padding: 22px; height: 100%; }
+.col-6:first-child > .stat-card { background: var(--main-dark); }
+.col-6:first-child > .stat-card, .col-6:first-child > .stat-card :is(.text-muted, .value, a) { color: #fff !important; }
+.stat-card .value { font-size: 30px; font-weight: 600; color: var(--main-color); font-variant-numeric: tabular-nums; }
 .admin-main h2 { font-size: 1.6rem; font-weight: 700; }
 .admin-main .table { --bs-table-hover-bg: #f7f4fc; }
 .admin-main .table > :not(caption) > * > * { padding: 12px 10px; }
+.dash-row { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.dash-row:hover { background: var(--background); color: var(--main-color); }
+.dash-row > :first-child { flex: 1; min-width: 0; }
+.dash-row strong { font-weight: 600; white-space: nowrap; }
 @media (max-width: 767px) {
+    .stat-card { height: 100%; padding: 14px; }
+    .stat-card .value { font-size: 20px; }
+    /* Bảng thành từng khối trên điện thoại; nhãn cột do site.js gắn vào data-label */
+    .admin-main .table:not(.cart-table) thead { display: none; }
+    .admin-main .table:not(.cart-table) tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .admin-main .table:not(.cart-table) td { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 5px 0 !important; border: 0; text-align: right; }
+    .admin-main .table:not(.cart-table) td::before { content: attr(data-label); color: var(--muted); font-size: .9rem; }
     .admin-header { flex-wrap: nowrap; padding: 10px 12px; }
     .admin-header .header-btn { padding-inline: 8px; }
     .admin-wrapper { flex-direction: column; }

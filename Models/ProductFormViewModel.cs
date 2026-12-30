@@ -9,9 +9,14 @@ public class ProductFormViewModel
     [StringLength(100, ErrorMessage = "Tên tối đa 100 ký tự")]
     [Display(Name = "Tên sản phẩm")]
     public string Name { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Vui lòng nhập giá")]
     [Range(1000, 1_000_000_000, ErrorMessage = "Giá từ 1.000 đến 1.000.000.000")]
     [Display(Name = "Giá")]
     public decimal Price { get; set; }
+    [Required(ErrorMessage = "Vui lòng nhập tồn kho")]
+    [Range(0, 100_000, ErrorMessage = "Tồn kho từ 0 đến 100.000")]
+    [Display(Name = "Tồn kho")]
+    public int Stock { get; set; }
     [Display(Name = "Mô tả")]
     public string? Description { get; set; }
     [Display(Name = "Danh mục")]

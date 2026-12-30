@@ -2,11 +2,39 @@
 @{ ViewData["Title"] = "Tổng quan"; }
 <h2 class="mb-4">Tổng quan</h2>
 <div class="row g-3">
-    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Sản phẩm</div><div class="value">@Model.ProductCount</div><a asp-controller="Product" asp-action="Index">Quản lý →</a></div></div>
-    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Trong thùng rác</div><div class="value">@Model.DeletedProductCount</div>
+    @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageOrders)).Succeeded)
+    {
+        <div class="col-6 col-lg-4"><div class="stat-card"><div class="text-muted">Đơn chờ xác nhận</div><div class="value">@Model.PendingOrderCount</div><a asp-controller="Order" asp-action="Index" asp-route-status="@OrderStatus.Pending">Xử lý →</a></div></div>
+        <div class="col-6 col-lg-4"><div class="stat-card"><div class="text-muted">Doanh thu đơn hoàn thành</div><div class="value">@Model.Revenue.ToVnd()</div><a asp-controller="Order" asp-action="Index" asp-route-status="@OrderStatus.Completed">Xem →</a></div></div>
+    }
+    <div class="col-6 col-lg-4"><div class="stat-card"><div class="text-muted">Sản phẩm</div><div class="value">@Model.ProductCount</div><a asp-controller="Product" asp-action="Index">Quản lý →</a></div></div>
+    <div class="col-6 col-lg-4"><div class="stat-card"><div class="text-muted">Trong thùng rác</div><div class="value">@Model.DeletedProductCount</div>
         @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_DeleteProducts)).Succeeded) { <a asp-controller="Product" asp-action="Trash">Xem →</a> }</div></div>
-    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Danh mục</div><div class="value">@Model.CategoryCount</div>
+    <div class="col-6 col-lg-4"><div class="stat-card"><div class="text-muted">Danh mục</div><div class="value">@Model.CategoryCount</div>
         @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageCategories)).Succeeded) { <a asp-controller="Category" asp-action="Index">Quản lý →</a> }</div></div>
-    <div class="col-sm-6 col-lg-3"><div class="stat-card"><div class="text-muted">Người dùng</div><div class="value">@Model.UserCount</div>
+    <div class="col-6 col-lg-4"><div class="stat-card"><div class="text-muted">Người dùng</div><div class="value">@Model.UserCount</div>
         @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageUsers)).Succeeded) { <a asp-controller="User" asp-action="Index">Quản lý →</a> }</div></div>
+</div>
+<div class="row g-4 mt-1">
+    @if ((await AuthorizationService.AuthorizeAsync(User, SD.Policy_ManageOrders)).Succeeded)
+    {
+        <div class="col-lg-7">
+            <h3 class="box-title">Đơn hàng mới nhất</h3>
+            @if (Model.RecentOrders.Count == 0) { <p class="text-muted">Chưa có đơn hàng nào.</p> }
+            @foreach (var order in Model.RecentOrders)
+            {
+                <a asp-controller="Order" asp-action="Details" asp-route-id="@order.Id" class="dash-row">
+                    <span>#@order.Id @order.CustomerName</span><span class="badge @order.Status.ToBadge()">@order.Status.ToLabel()</span><strong>@order.TotalPrice.ToVnd()</strong>
+                </a>
+            }
+        </div>
+    }
+    <div class="col-lg-5">
+        <h3 class="box-title">Sắp hết hàng</h3>
+        @if (Model.LowStockProducts.Count == 0) { <p class="text-muted">Mọi sản phẩm đều còn trên @SD.LowStock cái.</p> }
+        @foreach (var product in Model.LowStockProducts)
+        {
+            <a asp-controller="Product" asp-action="Update" asp-route-id="@product.Id" class="dash-row"><span>@product.Name</span><strong>@(product.Stock == 0 ? "Hết hàng" : $"Còn {product.Stock}")</strong></a>
+        }
+    </div>
 </div>

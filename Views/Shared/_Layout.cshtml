@@ -6,6 +6,8 @@
     var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
     var isAccount = area == "Identity" && !page.StartsWith("/Account/Manage");
     var isListing = area is null && controller == "Home" && action == "Index";
+    // View tự dàn trang thì đặt ViewData["Wide"] = true để không bị bọc trong khung trắng
+    var isWide = isListing || ViewData["Wide"] is true;
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -13,44 +15,67 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Nova Store</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Nova Store: laptop, điện thoại và phụ kiện, thanh toán khi nhận hàng.")" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site-theme.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
-    @* Đầu trang một hàng: logo, danh mục, tìm kiếm, tài khoản *@
+    <a href="#main" class="skip-link">Bỏ qua phần đầu trang</a>
+    @* Đầu trang một hàng: logo, danh mục, tìm kiếm, giỏ hàng, tài khoản *@
     <header class="site-header">
         <div class="container header-row">
             <a class="site-logo" asp-area="" asp-controller="Home" asp-action="Index">Nova <span>Store</span></a>
             <partial name="_CategoryNav" />
             @* Giữ lại danh mục đang chọn khi tìm kiếm ở trang chủ *@
-            <form asp-area="" asp-controller="Home" asp-action="Index" method="get" class="site-search" role="search">
+            <form asp-area="" asp-controller="Home" asp-action="Index" method="get" class="site-search" role="search"
+                  data-suggest="@Url.Action("Suggest", "Home", new { area = "" })">
                 @if (isListing && !string.IsNullOrEmpty(Context.Request.Query["categoryId"]))
                 {
                     <input type="hidden" name="categoryId" value="@Context.Request.Query["categoryId"]" />
                 }
                 <input type="search" name="keyword" value="@(isListing ? Context.Request.Query["keyword"].ToString() : "")"
-                       class="form-control" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" />
-                <button type="submit" class="btn btn-primary">Tìm</button>
+                       class="form-control" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm" autocomplete="off" />
+                <button type="submit" class="btn btn-primary" aria-label="Tìm"><partial name="_Icon" model="@("search")" /></button>
+                <div class="suggest-box" hidden></div>
             </form>
+            @await Component.InvokeAsync("CartSummary")
             <partial name="_LoginPartial" />
         </div>
     </header>
 
-    <main class="container site-main flex-grow-1">
-        @if (isListing)
+    <main id="main" class="container site-main flex-grow-1">
+        @if (isWide)
         {
             @RenderBody()
         }
+        else if (isAccount)
+        {
+            <div class="auth-shell">
+                <div class="auth-side">
+                    <p>Mua sắm công nghệ dễ hơn khi có tài khoản</p>
+                    <ul>
+                        <li><partial name="_Icon" model="@("tag")" />Nhận mã giảm giá cho đơn đầu tiên và sau mỗi đơn</li>
+                        <li><partial name="_Icon" model="@("cart")" />Giỏ hàng được lưu, đổi máy vẫn còn</li>
+                        <li><partial name="_Icon" model="@("receipt")" />Theo dõi trạng thái từng đơn hàng</li>
+                    </ul>
+                </div>
+                <div class="content-box auth-box">@RenderBody()</div>
+            </div>
+        }
         else
         {
-            <div class="content-box @(isAccount ? "auth-box" : "")">@RenderBody()</div>
+            <div class="content-box">@RenderBody()</div>
         }
     </main>
 
     <partial name="_Footer" />
+    <div class="toast-stack" aria-live="polite"></div>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

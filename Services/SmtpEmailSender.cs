@@ -24,8 +24,10 @@ public class SmtpEmailSender(SmtpOptions options, ILogger<SmtpEmailSender> logge
         message.To.Add(MailboxAddress.Parse(email));
         message.Subject = subject;
         message.Body = new BodyBuilder { HtmlBody = htmlMessage }.ToMessageBody();
-        using var client = new SmtpClient();
-        await client.ConnectAsync(options.Host, options.Port, SecureSocketOptions.StartTlsWhenAvailable);
+        using var client = new SmtpClient { Timeout = 15000 };
+        await client.ConnectAsync(options.Host, options.Port,
+            // 465: mã hóa ngay từ đầu; 587: bắt buộc nâng cấp lên TLS; cổng khác (máy chủ mail thử nghiệm) thì tùy máy chủ
+            options.Port switch { 465 => SecureSocketOptions.SslOnConnect, 587 => SecureSocketOptions.StartTls, _ => SecureSocketOptions.StartTlsWhenAvailable });
         if (!string.IsNullOrEmpty(options.UserName))
             await client.AuthenticateAsync(options.UserName, options.Password);
         await client.SendAsync(message);
